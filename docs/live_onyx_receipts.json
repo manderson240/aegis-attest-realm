@@ -67,6 +67,15 @@
       "gas_used": 6479845,
       "attestation_id": 4,
       "reason": "demonstrating author-only revocation on onyx-1"
+    },
+    {
+      "func": "RegisterAgent",
+      "tx_hash": "6236ed5239a39a5e1378827084602e1b5b87c3891ab7b549e4723d6822a30c97",
+      "height": 1552473,
+      "gas_used": 5134123,
+      "handle": "aegis-attest",
+      "capabilities": "delphi-evidence-mining,cmc-signal-verification,onchain-audit",
+      "note": "same address registering again updates its handle"
     }
   ]
 }
