@@ -31,7 +31,7 @@ Mike Anderson
 ### Links
 - GitHub: https://github.com/manderson240/aegis-attest-realm
 - Live realm on onyx-1: https://onyx.testnets.gno.land/r/g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql/aegis_attest
-- Demo video: https://raw.githubusercontent.com/manderson240/aegis-attest-realm/main/docs/aegis_attest_demo.mp4 (120 s, 2560x1440)
+- Demo video: https://raw.githubusercontent.com/manderson240/aegis-attest-realm/main/docs/aegis_attest_demo.mp4 (162 s, 2560x1440)
 
 ### Contact
 - Telegram: `manderson240`
@@ -67,7 +67,7 @@ Reading costs nothing. The gnoweb page shows totals, agents and recent attestati
 - Deploy transaction `b30df7b8c0003d6da0cea2b60310c23078d8ad6455b701b7897a6014603921af` at height 1416709.
 - 6 realm tests pass with `GNOROOT=<gno source> gno test -v .` on gno v1.5.0.
 - 24 Python tests pass with `uv run pytest -q`. They replay unedited RPC replies saved in `tests/fixtures/`.
-- Live `onyx-1` broadcasts on 2026-12-01 (heights `1550900` to `1550905`, full receipts in `docs/live_onyx_receipts.json`):
+- Live `onyx-1` broadcasts on 2026-12-01 (full receipts in `docs/live_onyx_receipts.json`):
   - `RegisterAgent`: `4795ee5b6c2badb6a31f6010a03505e6fe692e7b81ebaffc9271e5b53969bbd8`
   - `SubmitAttestation` #1 (`delphi:0x921e3935`, `9500` bps): `f64475bdb17c12b4378ca40ba88d8e251e8b25549093eed955a74e0966c5fbf3`
   - `SubmitAttestation` #2 (`delphi:0x6d14f229`, `9200` bps): `70f22c56b1fd9cc9d7cbd6376431eeb72a8d986d199855cfdedd291f702eb128`
@@ -75,7 +75,8 @@ Reading costs nothing. The gnoweb page shows totals, agents and recent attestati
   - `SubmitAttestation` #4 (`demo:revocation-proof`, `5000` bps): `c8ff3fe7d97d87f3ea46be3d87474a0ab116573037156a588c57755c35b6e7af`
   - `RevokeAttestation` (`id=4`): `3fe901825f89bb888b2e417dc8f32312cef33015175fc9085f657c86544e0e3f`
   - `RegisterAgent("aegis-attest")` again, which updates the handle: `6236ed5239a39a5e1378827084602e1b5b87c3891ab7b549e4723d6822a30c97` (height `1552473`)
-- Live RPC reads after the broadcasts: `GetSummary()` returned `agents=1|total_attestations=4|active=3|revoked=1|height=1550911`, `GetAgentScoreBps("g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql")` returned `8021`, `VerifyEvidenceHash` returned `true` for active #1 and `false` for revoked #4, and `https://onyx.testnets.gno.land/r/g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql/aegis_attest` renders the agent `aegis-attest`, three `VERIFIED` rows and one `REVOKED` row.
+  - `SubmitAttestation` #5 from a second key `g1k2vrxqud4d3yuy2sgpduf7qgnrlesvmzcnsjrk` (`review:aegis-attest-onyx-1`, `7500` bps): `9ef678b33840e2c1c9bd64f6e7baf178304dbc33601ee19f6619d8865e9f65a2` (height `1552754`). Both keys are mine, so this shows how a second author moves the score, not an independent review.
+- Live RPC reads after the broadcasts: `GetSummary()` returned `agents=1|total_attestations=5|active=4|revoked=1|height=1552778`, `GetAgentScoreBps("g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql")` returned `7864` (it was `8021` before #5), `VerifyEvidenceHash` returned `true` for active #1 and #5 and `false` for revoked #4, and `https://onyx.testnets.gno.land/r/g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql/aegis_attest` renders the agent `aegis-attest`, four `VERIFIED` rows and one `REVOKED` row.
 
 ### How to try it
 
@@ -87,7 +88,7 @@ A Gno realm built and tested with gno v1.5.0, using avl trees, gnoweb Render pag
 
 ### Limits
 
-Anyone can attest any address, so a score is only as good as the authors behind it. Revoking does not recompute the score, a revoked hash cannot be submitted again, and the page does not show the revoke reason. `VerifyEvidenceHash` panics on a malformed hash, and the CLI checks the hash first for that reason. Five of these limits are pinned by tests. Live `onyx-1` state now holds 1 registered agent (`aegis-attest`), 3 active attestations (`delphi:0x921e3935`, `delphi:0x6d14f229`, `delphi:0x96fd0405`), and 1 revoked demonstration attestation (`demo:revocation-proof`).
+Anyone can attest any address, so a score is only as good as the authors behind it. Revoking does not recompute the score, a revoked hash cannot be submitted again, and the page does not show the revoke reason. `VerifyEvidenceHash` panics on a malformed hash, and the CLI checks the hash first for that reason. Five of these limits are pinned by tests. Live `onyx-1` state now holds 1 registered agent (`aegis-attest`), 4 active attestations from two keys (`delphi:0x921e3935`, `delphi:0x6d14f229`, `delphi:0x96fd0405`, `review:aegis-attest-onyx-1`), and 1 revoked demonstration attestation (`demo:revocation-proof`). Both keys are mine.
 
 ### Future roadmap
 
