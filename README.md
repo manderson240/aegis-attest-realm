@@ -37,12 +37,22 @@ uv run aegis-attest verify --file report.txt --subject g1jg8mtutu9khhfwc4nxmuhcp
 uv run aegis-attest summary
 ```
 
-Real output from 2026-11-26 (the realm has no attestations yet, so `attested` is false and the counts are zero):
+Real output captured on 2026-12-01 against the live `onyx-1` deployment (three active Delphi evidence attestations plus one revoked demonstration attestation for `aegis-agent` / `g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql`; full transaction receipts in [docs/live_onyx_receipts.json](docs/live_onyx_receipts.json)):
 
 ```text
-{"sha256": "98ea6e4f216f2fb4b69fff9b3a44842c38686ca685f3f55dc48c5d3fb1107be4", "subject": "g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5", "task": "task-42", "attested": false}
-("agents=0|total_attestations=0|active=0|revoked=0|height=1419850" string)
+{"sha256": "ef5e0538e34a3259ecb374d1273099670a0408e73af92c28116f4e85e192aba3", "subject": "g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql", "task": "delphi:0x921e3935", "attested": true}
+("agents=1|total_attestations=4|active=3|revoked=1|height=1550911" string)
+(8021 int)
 ```
+
+Live `onyx-1` transactions (heights `1550900` to `1550905`):
+
+- `RegisterAgent("aegis-agent", "delphi-evidence-mining,cmc-signal-verification,onchain-audit")`: `4795ee5b6c2badb6a31f6010a03505e6fe692e7b81ebaffc9271e5b53969bbd8` (height `1550900`)
+- `SubmitAttestation` #1 (`delphi:0x921e3935`, score `9500`): `f64475bdb17c12b4378ca40ba88d8e251e8b25549093eed955a74e0966c5fbf3` (height `1550901`)
+- `SubmitAttestation` #2 (`delphi:0x6d14f229`, score `9200`): `70f22c56b1fd9cc9d7cbd6376431eeb72a8d986d199855cfdedd291f702eb128` (height `1550902`)
+- `SubmitAttestation` #3 (`delphi:0x96fd0405`, score `9100`): `0e977c9c76518e24ec0c3212c3f6ca8b4298731e66c811d198b0e95a13e4ed6b` (height `1550903`)
+- `SubmitAttestation` #4 (`demo:revocation-proof`, score `5000`): `c8ff3fe7d97d87f3ea46be3d87474a0ab116573037156a588c57755c35b6e7af` (height `1550904`)
+- `RevokeAttestation` (`4`, `"demonstrating author-only revocation on onyx-1"`): `3fe901825f89bb888b2e417dc8f32312cef33015175fc9085f657c86544e0e3f` (height `1550905`)
 
 `verify` hashes the file locally, refuses a malformed hash or address before any network call, and then runs `VerifyEvidenceHash` on the realm with `vm/qeval` over plain RPC.
 
@@ -122,7 +132,7 @@ These are real. The first five are pinned by `TestKnownLimits`, so a change in b
 - A revoked subject, task and hash can never be submitted again.
 - `VerifyEvidenceHash` panics on a malformed hash instead of returning false. The live realm does this too: `tests/fixtures/qeval_error.json` is the real RPC error. The `verify` command checks the hash first, so it never sends one.
 - The revoke reason is stored and emitted as an event but not shown on the page.
-- On 2026-11-26 the live realm holds no agents and no attestations, so reads return empty results until someone writes to it.
+- Live reads now query the seeded `onyx-1` state (`agents=1`, `total_attestations=4`, `active=3`, `revoked=1` as of height `1550911`); revoking attestation `#4` (`demo:revocation-proof`) intentionally leaves the EMA score at `8021` bps because `RevokeAttestation` does not subtract revoked entries from the rolling EMA.
 
 The realm on chain cannot be edited, so fixes for these go into a new version. Next on my list: recompute the score on revoke, show the revoke reason, and an optional allow list of reviewers per task.
 
