@@ -37,15 +37,15 @@ uv run aegis-attest verify --file report.txt --subject g1jg8mtutu9khhfwc4nxmuhcp
 uv run aegis-attest summary
 ```
 
-Real output captured on 2026-12-01 against the live `onyx-1` deployment. The realm holds three active Delphi evidence attestations and one revoked demonstration attestation for agent `aegis-attest` (`g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql`). The full transaction receipts are in [docs/live_onyx_receipts.json](docs/live_onyx_receipts.json).
+Real output captured on 2026-12-01 against the live `onyx-1` deployment. The realm holds five attestations for agent `aegis-attest` (`g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql`) from two authors: three active Delphi evidence attestations and one revoked demonstration attestation from the agent key, and one review from a second key. The file checked below is that review, [docs/review_onyx_1552732.md](docs/review_onyx_1552732.md). The full transaction receipts are in [docs/live_onyx_receipts.json](docs/live_onyx_receipts.json).
 
 ```text
-{"sha256": "ef5e0538e34a3259ecb374d1273099670a0408e73af92c28116f4e85e192aba3", "subject": "g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql", "task": "delphi:0x921e3935", "attested": true}
-("agents=1|total_attestations=4|active=3|revoked=1|height=1550911" string)
-(8021 int)
+{"sha256": "9e139edc3e59f0dfb4180764afac5d7991b677d0972a17568b28741bad702f04", "subject": "g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql", "task": "review:aegis-attest-onyx-1", "attested": true}
+("agents=1|total_attestations=5|active=4|revoked=1|height=1552778" string)
+(7864 int)
 ```
 
-Live `onyx-1` transactions (heights `1550900` to `1550905`):
+Live `onyx-1` transactions:
 
 - `RegisterAgent` (capabilities `delphi-evidence-mining,cmc-signal-verification,onchain-audit`): `4795ee5b6c2badb6a31f6010a03505e6fe692e7b81ebaffc9271e5b53969bbd8` (height `1550900`)
 - `SubmitAttestation` #1 (`delphi:0x921e3935`, score `9500`): `f64475bdb17c12b4378ca40ba88d8e251e8b25549093eed955a74e0966c5fbf3` (height `1550901`)
@@ -54,6 +54,9 @@ Live `onyx-1` transactions (heights `1550900` to `1550905`):
 - `SubmitAttestation` #4 (`demo:revocation-proof`, score `5000`): `c8ff3fe7d97d87f3ea46be3d87474a0ab116573037156a588c57755c35b6e7af` (height `1550904`)
 - `RevokeAttestation` (`4`, `"demonstrating author-only revocation on onyx-1"`): `3fe901825f89bb888b2e417dc8f32312cef33015175fc9085f657c86544e0e3f` (height `1550905`)
 - `RegisterAgent("aegis-attest", ...)` again from the same address, which updates the handle: `6236ed5239a39a5e1378827084602e1b5b87c3891ab7b549e4723d6822a30c97` (height `1552473`)
+- `SubmitAttestation` #5 from a second key `g1k2vrxqud4d3yuy2sgpduf7qgnrlesvmzcnsjrk` (`review:aegis-attest-onyx-1`, score `7500`), which moved the score from `8021` to `7864`: `9ef678b33840e2c1c9bd64f6e7baf178304dbc33601ee19f6619d8865e9f65a2` (height `1552754`)
+
+Both keys are mine, so #5 shows how a second author moves the score. It is not an independent third party review.
 
 `verify` hashes the file locally, refuses a malformed hash or address before any network call, and then runs `VerifyEvidenceHash` on the realm with `vm/qeval` over plain RPC.
 
@@ -133,7 +136,7 @@ These are real. The first five are pinned by `TestKnownLimits`, so a change in b
 - A revoked subject, task and hash can never be submitted again.
 - `VerifyEvidenceHash` panics on a malformed hash instead of returning false. The live realm does this too: `tests/fixtures/qeval_error.json` is the real RPC error. The `verify` command checks the hash first, so it never sends one.
 - The revoke reason is stored and emitted as an event but not shown on the page.
-- Live reads now query the seeded `onyx-1` state (`agents=1`, `total_attestations=4`, `active=3`, `revoked=1` as of height `1550911`). Revoking attestation `#4` (`demo:revocation-proof`) intentionally leaves the EMA score at `8021` bps because `RevokeAttestation` does not subtract revoked entries from the rolling EMA.
+- Revoking attestation `#4` (`demo:revocation-proof`) left the score at `8021` bps, because `RevokeAttestation` does not take revoked entries out of the score. The live state is now `agents=1|total_attestations=5|active=4|revoked=1|height=1552778`, with a score of `7864` after the second author's review.
 
 The realm on chain cannot be edited, so fixes for these go into a new version. Next on my list: recompute the score on revoke, show the revoke reason, and an optional allow list of reviewers per task.
 
@@ -146,7 +149,7 @@ Recompute the score on revoke, show the revoke reason on the page, and add an op
 - Hackathon: [Gnome Tavern Hackathon #2470](https://dorahacks.io/hackathon/gnome-tavern)
 - Realm: https://onyx.testnets.gno.land/r/g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql/aegis_attest
 - Repository: https://github.com/manderson240/aegis-attest-realm
-- Demo video: https://raw.githubusercontent.com/manderson240/aegis-attest-realm/main/docs/aegis_attest_demo.mp4 (120 s, 2560x1440)
+- Demo video: https://raw.githubusercontent.com/manderson240/aegis-attest-realm/main/docs/aegis_attest_demo.mp4 (162 s, 2560x1440)
 
 ## License
 
