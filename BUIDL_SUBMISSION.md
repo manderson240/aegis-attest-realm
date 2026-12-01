@@ -74,7 +74,8 @@ Reading costs nothing. The gnoweb page shows totals, agents and recent attestati
   - `SubmitAttestation` #3 (`delphi:0x96fd0405`, `9100` bps): `0e977c9c76518e24ec0c3212c3f6ca8b4298731e66c811d198b0e95a13e4ed6b`
   - `SubmitAttestation` #4 (`demo:revocation-proof`, `5000` bps): `c8ff3fe7d97d87f3ea46be3d87474a0ab116573037156a588c57755c35b6e7af`
   - `RevokeAttestation` (`id=4`): `3fe901825f89bb888b2e417dc8f32312cef33015175fc9085f657c86544e0e3f`
-- Live RPC reads after the broadcasts: `GetSummary()` returned `agents=1|total_attestations=4|active=3|revoked=1|height=1550911`, `GetAgentScoreBps("g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql")` returned `8021`, `VerifyEvidenceHash` returned `true` for active #1 and `false` for revoked #4, and `https://onyx.testnets.gno.land/r/g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql/aegis_attest` renders the registered agent, three `VERIFIED` rows and one `REVOKED` row.
+  - `RegisterAgent("aegis-attest")` again, which updates the handle: `6236ed5239a39a5e1378827084602e1b5b87c3891ab7b549e4723d6822a30c97` (height `1552473`)
+- Live RPC reads after the broadcasts: `GetSummary()` returned `agents=1|total_attestations=4|active=3|revoked=1|height=1550911`, `GetAgentScoreBps("g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql")` returned `8021`, `VerifyEvidenceHash` returned `true` for active #1 and `false` for revoked #4, and `https://onyx.testnets.gno.land/r/g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql/aegis_attest` renders the agent `aegis-attest`, three `VERIFIED` rows and one `REVOKED` row.
 
 ### How to try it
 
@@ -86,7 +87,7 @@ A Gno realm built and tested with gno v1.5.0, using avl trees, gnoweb Render pag
 
 ### Limits
 
-Anyone can attest any address, so a score is only as good as the authors behind it. Revoking does not recompute the score, a revoked hash cannot be submitted again, and the page does not show the revoke reason. `VerifyEvidenceHash` panics on a malformed hash, and the CLI checks the hash first for that reason. Five of these limits are pinned by tests. Live `onyx-1` state now holds 1 registered agent, 3 active attestations (`delphi:0x921e3935`, `delphi:0x6d14f229`, `delphi:0x96fd0405`), and 1 revoked demonstration attestation (`demo:revocation-proof`).
+Anyone can attest any address, so a score is only as good as the authors behind it. Revoking does not recompute the score, a revoked hash cannot be submitted again, and the page does not show the revoke reason. `VerifyEvidenceHash` panics on a malformed hash, and the CLI checks the hash first for that reason. Five of these limits are pinned by tests. Live `onyx-1` state now holds 1 registered agent (`aegis-attest`), 3 active attestations (`delphi:0x921e3935`, `delphi:0x6d14f229`, `delphi:0x96fd0405`), and 1 revoked demonstration attestation (`demo:revocation-proof`).
 
 ### Future roadmap
 

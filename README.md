@@ -37,7 +37,7 @@ uv run aegis-attest verify --file report.txt --subject g1jg8mtutu9khhfwc4nxmuhcp
 uv run aegis-attest summary
 ```
 
-Real output captured on 2026-12-01 against the live `onyx-1` deployment. The realm holds three active Delphi evidence attestations and one revoked demonstration attestation for agent `g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql`. The full transaction receipts are in [docs/live_onyx_receipts.json](docs/live_onyx_receipts.json).
+Real output captured on 2026-12-01 against the live `onyx-1` deployment. The realm holds three active Delphi evidence attestations and one revoked demonstration attestation for agent `aegis-attest` (`g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql`). The full transaction receipts are in [docs/live_onyx_receipts.json](docs/live_onyx_receipts.json).
 
 ```text
 {"sha256": "ef5e0538e34a3259ecb374d1273099670a0408e73af92c28116f4e85e192aba3", "subject": "g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql", "task": "delphi:0x921e3935", "attested": true}
@@ -53,6 +53,7 @@ Live `onyx-1` transactions (heights `1550900` to `1550905`):
 - `SubmitAttestation` #3 (`delphi:0x96fd0405`, score `9100`): `0e977c9c76518e24ec0c3212c3f6ca8b4298731e66c811d198b0e95a13e4ed6b` (height `1550903`)
 - `SubmitAttestation` #4 (`demo:revocation-proof`, score `5000`): `c8ff3fe7d97d87f3ea46be3d87474a0ab116573037156a588c57755c35b6e7af` (height `1550904`)
 - `RevokeAttestation` (`4`, `"demonstrating author-only revocation on onyx-1"`): `3fe901825f89bb888b2e417dc8f32312cef33015175fc9085f657c86544e0e3f` (height `1550905`)
+- `RegisterAgent("aegis-attest", ...)` again from the same address, which updates the handle: `6236ed5239a39a5e1378827084602e1b5b87c3891ab7b549e4723d6822a30c97` (height `1552473`)
 
 `verify` hashes the file locally, refuses a malformed hash or address before any network call, and then runs `VerifyEvidenceHash` on the realm with `vm/qeval` over plain RPC.
 
