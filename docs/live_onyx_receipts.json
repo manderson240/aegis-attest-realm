@@ -1,0 +1,73 @@
+{
+  "realm": "gno.land/r/g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql/aegis_attest",
+  "subject": "g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql",
+  "summary": "<untrusted_content kind=\"eval\" source=\"gno.land/r/g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql/aegis_attest\">\n(\"agents=1|total_attestations=4|active=3|revoked=1|height=1550905\" string)\n</untrusted_content>",
+  "calls": [
+    {
+      "func": "RegisterAgent",
+      "args": [
+        "cohezion-aegis",
+        "delphi-evidence-mining,cmc-signal-verification,onchain-audit"
+      ],
+      "isError": false,
+      "response": "Signed by: agent (g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql)\n\nCall succeeded\n\nTxHash:  4795ee5b6c2badb6a31f6010a03505e6fe692e7b81ebaffc9271e5b53969bbd8\nHeight:  1550900\nGasUsed: 5074305\nResult:\n<untrusted_content kind=\"call_result\" source=\"gno.land/r/g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql/aegis_attest\">\n(\"g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql\" string)\n\n\n</untrusted_content>\n\n\ngnokey equivalent (illustrative \u2014 gnomcp already signed and broadcast this; the signing key lives in gnomcp's keystore, not gnokey's):\n  gnokey maketx call -pkgpath gno.land/r/g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql/aegis_attest -func RegisterAgent -args cohezion-aegis -args delphi-evidence-mining,cmc-signal-verification,onchain-audit -gas-fee 20000ugnot -gas-wanted 10000000 -remote https://rpc.onyx.testnets.gno.land:443 -chainid onyx-1 -broadcast g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql"
+    },
+    {
+      "func": "SubmitAttestation",
+      "args": [
+        "g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql",
+        "delphi:0x921e3935",
+        "ef5e0538e34a3259ecb374d1273099670a0408e73af92c28116f4e85e192aba3",
+        "9500",
+        "Accepted Delphi evidence f59116e6 on Bun release market 0x921e3935"
+      ],
+      "isError": false,
+      "response": "Signed by: agent (g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql)\n\nCall succeeded\n\nTxHash:  f64475bdb17c12b4378ca40ba88d8e251e8b25549093eed955a74e0966c5fbf3\nHeight:  1550901\nGasUsed: 8295447\nResult:\n<untrusted_content kind=\"call_result\" source=\"gno.land/r/g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql/aegis_attest\">\n(1 uint64)\n\n\n</untrusted_content>\n\n\ngnokey equivalent (illustrative \u2014 gnomcp already signed and broadcast this; the signing key lives in gnomcp's keystore, not gnokey's):\n  gnokey maketx call -pkgpath gno.land/r/g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql/aegis_attest -func SubmitAttestation -args g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql -args delphi:0x921e3935 -args ef5e0538e34a3259ecb374d1273099670a0408e73af92c28116f4e85e192aba3 -args 9500 -args Accepted Delphi evidence f59116e6 on Bun release market 0x921e3935 -gas-fee 24888ugnot -gas-wanted 12443185 -remote https://rpc.onyx.testnets.gno.land:443 -chainid onyx-1 -broadcast g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql"
+    },
+    {
+      "func": "SubmitAttestation",
+      "args": [
+        "g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql",
+        "delphi:0x6d14f229",
+        "0f5bdb239da60230fee8c95709b8d8573593902d9fa24f4d6de3b5a0d331e9b2",
+        "9200",
+        "Accepted Delphi evidence c00e7a45 on US Nov NFP market 0x6d14f229"
+      ],
+      "isError": false,
+      "response": "Signed by: agent (g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql)\n\nCall succeeded\n\nTxHash:  70f22c56b1fd9cc9d7cbd6376431eeb72a8d986d199855cfdedd291f702eb128\nHeight:  1550902\nGasUsed: 9020497\nResult:\n<untrusted_content kind=\"call_result\" source=\"gno.land/r/g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql/aegis_attest\">\n(2 uint64)\n\n\n</untrusted_content>\n\n\ngnokey equivalent (illustrative \u2014 gnomcp already signed and broadcast this; the signing key lives in gnomcp's keystore, not gnokey's):\n  gnokey maketx call -pkgpath gno.land/r/g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql/aegis_attest -func SubmitAttestation -args g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql -args delphi:0x6d14f229 -args 0f5bdb239da60230fee8c95709b8d8573593902d9fa24f4d6de3b5a0d331e9b2 -args 9200 -args Accepted Delphi evidence c00e7a45 on US Nov NFP market 0x6d14f229 -gas-fee 27062ugnot -gas-wanted 13530760 -remote https://rpc.onyx.testnets.gno.land:443 -chainid onyx-1 -broadcast g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql"
+    },
+    {
+      "func": "SubmitAttestation",
+      "args": [
+        "g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql",
+        "delphi:0x96fd0405",
+        "12486286ac71ab9ac3c751edc9f9a63a536b778ee3d87083f785a78a51ff2541",
+        "9100",
+        "Accepted Delphi evidence 11a4c6f3 on StatCan Nov UE market 0x96fd0405"
+      ],
+      "isError": false,
+      "response": "Signed by: agent (g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql)\n\nCall succeeded\n\nTxHash:  0e977c9c76518e24ec0c3212c3f6ca8b4298731e66c811d198b0e95a13e4ed6b\nHeight:  1550903\nGasUsed: 10527273\nResult:\n<untrusted_content kind=\"call_result\" source=\"gno.land/r/g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql/aegis_attest\">\n(3 uint64)\n\n\n</untrusted_content>\n\n\ngnokey equivalent (illustrative \u2014 gnomcp already signed and broadcast this; the signing key lives in gnomcp's keystore, not gnokey's):\n  gnokey maketx call -pkgpath gno.land/r/g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql/aegis_attest -func SubmitAttestation -args g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql -args delphi:0x96fd0405 -args 12486286ac71ab9ac3c751edc9f9a63a536b778ee3d87083f785a78a51ff2541 -args 9100 -args Accepted Delphi evidence 11a4c6f3 on StatCan Nov UE market 0x96fd0405 -gas-fee 31582ugnot -gas-wanted 15790924 -remote https://rpc.onyx.testnets.gno.land:443 -chainid onyx-1 -broadcast g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql"
+    },
+    {
+      "func": "SubmitAttestation",
+      "args": [
+        "g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql",
+        "demo:revocation-proof",
+        "12c939f6f223934e8797da338bd91800d852565007849a34c6627dfae4406cce",
+        "5000",
+        "Demonstration attestation scheduled for author-only revocation"
+      ],
+      "isError": false,
+      "response": "Signed by: agent (g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql)\n\nCall succeeded\n\nTxHash:  c8ff3fe7d97d87f3ea46be3d87474a0ab116573037156a588c57755c35b6e7af\nHeight:  1550904\nGasUsed: 12201885\nResult:\n<untrusted_content kind=\"call_result\" source=\"gno.land/r/g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql/aegis_attest\">\n(4 uint64)\n\n\n</untrusted_content>\n\n\ngnokey equivalent (illustrative \u2014 gnomcp already signed and broadcast this; the signing key lives in gnomcp's keystore, not gnokey's):\n  gnokey maketx call -pkgpath gno.land/r/g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql/aegis_attest -func SubmitAttestation -args g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql -args demo:revocation-proof -args 12c939f6f223934e8797da338bd91800d852565007849a34c6627dfae4406cce -args 5000 -args Demonstration attestation scheduled for author-only revocation -gas-fee 36606ugnot -gas-wanted 18302842 -remote https://rpc.onyx.testnets.gno.land:443 -chainid onyx-1 -broadcast g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql"
+    },
+    {
+      "func": "RevokeAttestation",
+      "args": [
+        "4",
+        "demonstrating author-only revocation on onyx-1"
+      ],
+      "isError": false,
+      "response": "Signed by: agent (g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql)\n\nCall succeeded\n\nTxHash:  3fe901825f89bb888b2e417dc8f32312cef33015175fc9085f657c86544e0e3f\nHeight:  1550905\nGasUsed: 6479845\nResult:\n<untrusted_content kind=\"call_result\" source=\"gno.land/r/g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql/aegis_attest\">\n\n\n\n</untrusted_content>\n\n\ngnokey equivalent (illustrative \u2014 gnomcp already signed and broadcast this; the signing key lives in gnomcp's keystore, not gnokey's):\n  gnokey maketx call -pkgpath gno.land/r/g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql/aegis_attest -func RevokeAttestation -args 4 -args demonstrating author-only revocation on onyx-1 -gas-fee 20000ugnot -gas-wanted 10000000 -remote https://rpc.onyx.testnets.gno.land:443 -chainid onyx-1 -broadcast g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql"
+    }
+  ]
+}

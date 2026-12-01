@@ -67,7 +67,14 @@ Reading costs nothing. The gnoweb page shows totals, agents and recent attestati
 - Deploy transaction `b30df7b8c0003d6da0cea2b60310c23078d8ad6455b701b7897a6014603921af` at height 1416709.
 - 6 realm tests pass with `GNOROOT=<gno source> gno test -v .` on gno v1.5.0.
 - 24 Python tests pass with `uv run pytest -q`. They replay unedited RPC replies saved in `tests/fixtures/`.
-- Live read on 2026-11-26: `aegis-attest summary` returned `agents=0|total_attestations=0|active=0|revoked=0`. The realm is deployed but holds no attestations yet.
+- Live `onyx-1` broadcasts on 2026-12-01 (heights `1550900` to `1550905`, full receipts in `docs/live_onyx_receipts.json`):
+  - `RegisterAgent("cohezion-aegis")`: `4795ee5b6c2badb6a31f6010a03505e6fe692e7b81ebaffc9271e5b53969bbd8`
+  - `SubmitAttestation` #1 (`delphi:0x921e3935`, `9500` bps): `f64475bdb17c12b4378ca40ba88d8e251e8b25549093eed955a74e0966c5fbf3`
+  - `SubmitAttestation` #2 (`delphi:0x6d14f229`, `9200` bps): `70f22c56b1fd9cc9d7cbd6376431eeb72a8d986d199855cfdedd291f702eb128`
+  - `SubmitAttestation` #3 (`delphi:0x96fd0405`, `9100` bps): `0e977c9c76518e24ec0c3212c3f6ca8b4298731e66c811d198b0e95a13e4ed6b`
+  - `SubmitAttestation` #4 (`demo:revocation-proof`, `5000` bps): `c8ff3fe7d97d87f3ea46be3d87474a0ab116573037156a588c57755c35b6e7af`
+  - `RevokeAttestation` (`id=4`): `3fe901825f89bb888b2e417dc8f32312cef33015175fc9085f657c86544e0e3f`
+- Live RPC reads after the broadcasts: `GetSummary()` returned `agents=1|total_attestations=4|active=3|revoked=1|height=1550911`, `GetAgentScoreBps("g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql")` returned `8021`, `VerifyEvidenceHash` returned `true` for active #1 and `false` for revoked #4, and `https://onyx.testnets.gno.land/r/g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql/aegis_attest` renders `cohezion-aegis`, `VERIFIED`, and `REVOKED`.
 
 ### How to try it
 
@@ -79,7 +86,7 @@ A Gno realm built and tested with gno v1.5.0, using avl trees, gnoweb Render pag
 
 ### Limits
 
-Anyone can attest any address, so a score is only as good as the authors behind it. Revoking does not recompute the score, a revoked hash cannot be submitted again, and the page does not show the revoke reason. `VerifyEvidenceHash` panics on a malformed hash, and the CLI checks the hash first for that reason. Five of these are pinned by tests. The live realm has no attestations yet.
+Anyone can attest any address, so a score is only as good as the authors behind it. Revoking does not recompute the score, a revoked hash cannot be submitted again, and the page does not show the revoke reason. `VerifyEvidenceHash` panics on a malformed hash, and the CLI checks the hash first for that reason. Five of these limits are pinned by tests. Live `onyx-1` state now holds 1 registered agent (`cohezion-aegis`), 3 active attestations (`delphi:0x921e3935`, `delphi:0x6d14f229`, `delphi:0x96fd0405`), and 1 revoked demonstration attestation (`demo:revocation-proof`).
 
 ### Future roadmap
 
