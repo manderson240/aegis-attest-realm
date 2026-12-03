@@ -37,12 +37,19 @@ uv run aegis-attest verify --file report.txt --subject g1jg8mtutu9khhfwc4nxmuhcp
 uv run aegis-attest summary
 ```
 
-Real output captured on 2026-12-01 against the live `onyx-1` deployment. The realm holds five attestations for agent `aegis-attest` (`g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql`) from two authors: three active Delphi evidence attestations and one revoked demonstration attestation from the agent key, and one review from a second key. The file checked below is that review, [docs/review_onyx_1552732.md](docs/review_onyx_1552732.md). The full transaction receipts are in [docs/live_onyx_receipts.json](docs/live_onyx_receipts.json).
+Real output captured on 2026-12-01 (the summary `height=1552778` is a snapshot from that day, not a live value) against the live `onyx-1` deployment. The realm holds five attestations for agent `aegis-attest` (`g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql`) from two authors: three active Delphi evidence attestations and one revoked demonstration attestation from the agent key, and one review from a second key. The file checked below is that review, [docs/review_onyx_1552732.md](docs/review_onyx_1552732.md). The full transaction receipts are in [docs/live_onyx_receipts.json](docs/live_onyx_receipts.json).
 
 ```text
 {"sha256": "9e139edc3e59f0dfb4180764afac5d7991b677d0972a17568b28741bad702f04", "subject": "g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql", "task": "review:aegis-attest-onyx-1", "attested": true}
 ("agents=1|total_attestations=5|active=4|revoked=1|height=1552778" string)
-(7864 int)
+```
+
+The score line comes from a separate free read, `GetAgentScoreBps`, which neither `verify` nor `summary` prints. On 2026-12-01 it returned:
+
+```bash
+gnokey query vm/qeval -remote https://rpc.onyx.testnets.gno.land:443 \
+  -data 'gno.land/r/g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql/aegis_attest.GetAgentScoreBps("g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql")'
+# (7864 int)
 ```
 
 Live `onyx-1` transactions:
@@ -115,7 +122,7 @@ uv run aegis-attest render    # live dashboard markdown through gnomcp
 
 ## Tests
 
-The realm tests need the gno source tree for its standard library. The prebuilt `gno` binary has a path baked in, so point `GNOROOT` at a sparse clone (this worked on 2026-11-26):
+You need `git` and the `gno` binary at v1.5.0 (check with `gno version`). The realm tests need the gno source tree for its standard library. The prebuilt `gno` binary has a path baked in, so point `GNOROOT` at a sparse clone (this worked on 2026-11-26 and again on 2026-12-03):
 
 ```bash
 git clone --depth 1 --branch v1.5.0 --filter=blob:none --sparse https://github.com/gnolang/gno ~/gnosrc
@@ -136,7 +143,7 @@ These are real. The first five are pinned by `TestKnownLimits`, so a change in b
 - A revoked subject, task and hash can never be submitted again.
 - `VerifyEvidenceHash` panics on a malformed hash instead of returning false. The live realm does this too: `tests/fixtures/qeval_error.json` is the real RPC error. The `verify` command checks the hash first, so it never sends one.
 - The revoke reason is stored and emitted as an event but not shown on the page.
-- Revoking attestation `#4` (`demo:revocation-proof`) left the score at `8021` bps, because `RevokeAttestation` does not take revoked entries out of the score. The live state is now `agents=1|total_attestations=5|active=4|revoked=1|height=1552778`, with a score of `7864` after the second author's review.
+- Revoking attestation `#4` (`demo:revocation-proof`) left the score at `8021` bps, because `RevokeAttestation` does not take revoked entries out of the score. The state at the 2026-12-01 snapshot is `agents=1|total_attestations=5|active=4|revoked=1|height=1552778`, with a score of `7864` after the second author's review.
 
 The realm on chain cannot be edited, so fixes for these go into a new version. Next on my list: recompute the score on revoke, show the revoke reason, and an optional allow list of reviewers per task.
 
