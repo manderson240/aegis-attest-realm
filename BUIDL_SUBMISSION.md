@@ -65,7 +65,7 @@ Reading costs nothing. The gnoweb page shows totals, agents and recent attestati
   ```
 
 - Deploy transaction `b30df7b8c0003d6da0cea2b60310c23078d8ad6455b701b7897a6014603921af` at height 1416709.
-- 6 realm tests pass with `GNOROOT=<gno source> gno test -v .` on gno v1.5.0.
+- 6 realm tests pass (re-run on 2026-12-03) with `GNOROOT=<gno source> gno test -v .` on gno v1.5.0.
 - 24 Python tests pass with `uv run pytest -q`. They replay unedited RPC replies saved in `tests/fixtures/`.
 - Live `onyx-1` broadcasts on 2026-12-01 (full receipts in `docs/live_onyx_receipts.json`):
   - `RegisterAgent`: `4795ee5b6c2badb6a31f6010a03505e6fe692e7b81ebaffc9271e5b53969bbd8`
