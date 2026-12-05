@@ -184,3 +184,33 @@ func TestAdmitRefusesACodeCaller(cur realm, t *testing.T) {
 	})
 	uassert.False(t, HasSeat(viaCode))
 }
+
+// DISCRIMINATING: an invalid address segment must not close the code span or inject a link.
+func TestVerifyPageEscapesTheAddressSegment(cur realm, t *testing.T) {
+	out := Render("verify/x`[a](http:b)`/t/" + digestA)
+	uassert.False(t, strings.Contains(out, "`[a]("))
+	uassert.False(t, strings.Contains(out, "](http:b)"))
+	uassert.True(t, strings.Contains(out, "not a valid address"))
+}
+
+// DISCRIMINATING: pins the routeSafe allow-list one character at a time.
+func TestRouteSafeAllowList(cur realm, t *testing.T) {
+	for _, bad := range []string{"a/b", "a)b", "a(b", "a[b", "a]b", "a#b", "a`b", "a b", "a<b", "..", ".", "...", ""} {
+		uassert.False(t, routeSafe(bad))
+	}
+	for _, good := range []string{"task-42", "a_b.c:d", "T9", "a.b"} {
+		uassert.True(t, routeSafe(good))
+	}
+}
+
+func TestUnsafeTaskGetsNoVerifyLink(cur realm, t *testing.T) {
+	unsafe := testutils.TestAddress("unsafe")
+	task := "a)[b](http:e.com"
+	testing.SetRealm(testing.NewUserRealm(reviewer))
+	aegis_attest.SubmitAttestation(cross(cur), unsafe, task, digestA, 9000, "ok")
+	testing.SetRealm(testing.NewUserRealm(unsafe))
+	Admit(cross(cur), task, digestA)
+	row := rowFor(Render(""), unsafe.String())
+	uassert.True(t, strings.HasSuffix(row, "| n/a |"))
+	uassert.False(t, strings.Contains(row, "](http:e.com"))
+}

@@ -136,7 +136,7 @@ The dashboard page also has a Register Agent link, built with `txlink`, that ope
 - `HasSeat(addr)` and the seat list re-check the ledger on every call. If the author revokes the attestation in `aegis_attest`, the seat shows `SEAT LOST` with no action in the door.
 - `Render("verify/<g1 address>/<task>/<sha256>")` is a keyless check you can open in gnoweb. It answers `VERIFIED` or `NOT VERIFIED` and prints a plain message for a bad hash or address. The deployed `VerifyEvidenceHash` panics on a bad hash, so the page validates first.
 - `Admit` cleans the task with the same rules as the ledger (newlines and `|` replaced, 96 bytes) so the stored task is the one the ledger matched. The pages print it in a code span and drop the verify link when the task has characters that would break the route. The seat page shows the score at admit next to the score now.
-- Limits: a self attestation opens the door, because the deployed realm lets anyone attest anyone (`TestKnownLimitSelfAttestationOpensTheDoor` pins it). `NOT VERIFIED` cannot tell a revoked attestation from a missing one, since the deployed realm only returns a bool. A task ID with a `/` in it cannot be used in the verify route. The seat list is unbounded and every seat costs two cross-realm reads on each render. The score is the agent's global EMA over all its attestations, not the score of the one attestation behind the seat.
+- Limits: a self attestation opens the door, because the deployed realm lets anyone attest anyone (`TestKnownLimitSelfAttestationOpensTheDoor` pins it). `NOT VERIFIED` cannot tell a revoked attestation from a missing one, since the deployed realm only returns a bool. A task ID with a `/` in it cannot be used in the verify route. The seat list is unbounded and every seat costs two cross-realm reads on each render. The score is the agent's global EMA over all its attestations, not the score of the one attestation behind the seat. A task whose 96 byte cut ends in whitespace cannot be admitted, because the ledger's cleaner is not idempotent (it fails closed). A cut inside a multi-byte character shows a replacement character.
 
 The v1 realm in `realm/` is untouched, so the byte for byte claim above still holds. `gnowork.toml` at the repo root lets `gno test` resolve the import locally.
 
@@ -164,11 +164,11 @@ You need `git` and the `gno` binary at v1.5.0 (check with `gno version`). The re
 git clone --depth 1 --branch v1.5.0 --filter=blob:none --sparse https://github.com/gnolang/gno "$GNOSRC"
 git -C "$GNOSRC" sparse-checkout set gnovm/stdlibs gnovm/tests/stdlibs examples
 cd realm && GNOROOT="$GNOSRC" gno test -v .   # 6 realm tests, gno v1.5.0
-cd ../door && GNOROOT="$GNOSRC" gno test -v .  # 9 door tests, imports the realm above
+cd ../door && GNOROOT="$GNOSRC" gno test -v .  # 12 door tests, imports the realm above
 cd .. && uv run pytest -q                    # 24 Python tests
 ```
 
-The door tests are `TestAdmitNeedsAnAttestation`, `TestAdmitNeedsTheMinimumScore`, `TestSeatIsLostWhenTheAttestationIsRevoked`, `TestVerifyPageAnswersFromTheLedger`, the pinned limit, `TestHostileTaskCannotInjectMarkup`, `TestSeatIsLostWhenTheScoreFalls`, `TestSeatPageShowsScoreAtAdmit` and `TestAdmitRefusesACodeCaller`. The realm tests cover the happy path, bad hashes, the score range, duplicates, the revoke rules, integer rounding and the limits below. The Python tests replay unedited RPC replies saved in `tests/fixtures/`. `gnomod.toml` declares `gno = "0.9"`, which is the module language version. The toolchain used is gno v1.5.0.
+The door tests are `TestAdmitNeedsAnAttestation`, `TestAdmitNeedsTheMinimumScore`, `TestSeatIsLostWhenTheAttestationIsRevoked`, `TestVerifyPageAnswersFromTheLedger`, the pinned limit, `TestHostileTaskCannotInjectMarkup`, `TestSeatIsLostWhenTheScoreFalls`, `TestSeatPageShowsScoreAtAdmit`, `TestAdmitRefusesACodeCaller`, `TestVerifyPageEscapesTheAddressSegment`, `TestRouteSafeAllowList` and `TestUnsafeTaskGetsNoVerifyLink`. The realm tests cover the happy path, bad hashes, the score range, duplicates, the revoke rules, integer rounding and the limits below. The Python tests replay unedited RPC replies saved in `tests/fixtures/`. `gnomod.toml` declares `gno = "0.9"`, which is the module language version. The toolchain used is gno v1.5.0.
 
 ## Limits
 

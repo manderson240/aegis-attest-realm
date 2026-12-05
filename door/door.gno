@@ -90,7 +90,7 @@ func renderVerify(agentStr, task, hash string) string {
 	b.WriteString(ufmt.Sprintf("[<- Seat list](%s)\n\n", realmURLPath))
 	agent := address(agentStr)
 	if !agent.IsValid() {
-		b.WriteString("`" + agentStr + "` is not a valid address.\n")
+		b.WriteString("`" + displayTask(agentStr) + "` is not a valid address.\n")
 		return b.String()
 	}
 	task = sanitizeTask(task)
@@ -166,7 +166,7 @@ func displayTask(s string) string {
 
 // routeSafe is true when a task can sit in a verify link without breaking the route or the markdown.
 func routeSafe(s string) bool {
-	if s == "" {
+	if strings.Trim(s, ".") == "" {
 		return false
 	}
 	for i := 0; i < len(s); i++ {
