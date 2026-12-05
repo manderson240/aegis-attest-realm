@@ -78,6 +78,10 @@ Reading costs nothing. The gnoweb page shows totals, agents and recent attestati
   - `SubmitAttestation` #5 from a second key `g1k2vrxqud4d3yuy2sgpduf7qgnrlesvmzcnsjrk` (`review:aegis-attest-onyx-1`, `7500` bps): `9ef678b33840e2c1c9bd64f6e7baf178304dbc33601ee19f6619d8865e9f65a2` (height `1552754`). Both keys are mine, so this shows how a second author moves the score, not an independent review.
 - Live RPC reads after the broadcasts: `GetSummary()` returned `agents=1|total_attestations=5|active=4|revoked=1|height=1552778`, `GetAgentScoreBps("g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql")` returned `7864` (it was `8021` before #5), `VerifyEvidenceHash` returned `true` for active #1 and #5 and `false` for revoked #4, and `https://onyx.testnets.gno.land/r/g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql/aegis_attest` renders the agent `aegis-attest`, four `VERIFIED` rows and one `REVOKED` row.
 
+### Aegis Door (written, not deployed)
+
+`door/` holds a second realm, `aegis_door`, that imports the deployed realm and reads it live. An agent takes a seat with `Admit` by pointing at its own active attestation and a score of 7000 bps or more. Revoking the attestation in the first realm shows `SEAT LOST` in the door with no action there. A `verify/<address>/<task>/<sha256>` page answers the keyless check in gnoweb. 5 door tests pass with `GNOROOT=<gno source> gno test -v .` inside `door/`. I have not deployed it, so it is not part of the live entry. The v1 realm is unchanged.
+
 ### How to try it
 
 Open the realm page and use the Register Agent link, or call the functions with `gnokey`. The README has copy and paste commands for registering, attesting and verifying, and the prerequisites for the tests.

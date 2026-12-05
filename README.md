@@ -29,8 +29,8 @@ cmp deployed.gno realm/aegis_attest.gno && echo identical
 | Organizer criterion | Evidence |
 |---|---|
 | Technical quality (40) | Realm [`realm/aegis_attest.gno`](realm/aegis_attest.gno), 6 realm tests plus 24 Python tests (see Tests), deployed file identical to the repo file (command below), limits pinned by `TestKnownLimits` |
-| User appeal (20) | Live dashboard page at the realm link above, a keyless `aegis-attest verify --file` check, a prefilled Register Agent link built with `txlink` |
-| Creativity (20) | A public, revocable hash ledger with a running score for AI agent work. See How it works |
+| User appeal (20) | Live dashboard page at the realm link above, a keyless `aegis-attest verify --file` check, a prefilled Register Agent link built with `txlink`. Written but not deployed: a browser verify page in [Aegis Door](#aegis-door-written-not-deployed) |
+| Creativity (20) | A public, revocable hash ledger with a running score for AI agent work. See How it works. Written but not deployed: a second realm that reads the live ledger across realms, see Aegis Door |
 | Docs and demo (20) | This README, [demo video](https://raw.githubusercontent.com/manderson240/aegis-attest-realm/main/docs/aegis_attest_demo.mp4), [architecture diagram](docs/architecture_diagram.png), [receipts](docs/live_onyx_receipts.json) |
 | Required: testnet deployment link | https://onyx.testnets.gno.land/r/g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql/aegis_attest |
 | Required: genuine Gno component | A realm with avl trees, `Render`, `txlink`, events and `IsUserCall` guards |
@@ -128,6 +128,17 @@ gnokey query vm/qeval -remote https://rpc.onyx.testnets.gno.land:443 \
 
 The dashboard page also has a Register Agent link, built with `txlink`, that opens a prefilled call form in gnoweb.
 
+## Aegis Door (written, not deployed)
+
+`door/` is a second realm, `aegis_door`, that imports the deployed `aegis_attest` realm and reads it live. I have not deployed it to `onyx-1`, so it is not part of the live entry and nothing below can be checked on chain yet.
+
+- `Admit(task, sha256)` gives the caller a seat. It needs an active attestation for the caller, that task and that hash, and a score of 7000 bps or more.
+- `HasSeat(addr)` and the seat list re-check the ledger on every call. If the author revokes the attestation in `aegis_attest`, the seat shows `SEAT LOST` with no action in the door.
+- `Render("verify/<g1 address>/<task>/<sha256>")` is a keyless check you can open in gnoweb. It answers `VERIFIED` or `NOT VERIFIED` and prints a plain message for a bad hash or address. The deployed `VerifyEvidenceHash` panics on a bad hash, so the page validates first.
+- Limits: a self attestation opens the door, because the deployed realm lets anyone attest anyone (`TestKnownLimitSelfAttestationOpensTheDoor` pins it). `NOT VERIFIED` cannot tell a revoked attestation from a missing one, since the deployed realm only returns a bool. A task ID with a `/` in it cannot be used in the verify route.
+
+The v1 realm in `realm/` is untouched, so the byte for byte claim above still holds. `gnowork.toml` at the repo root lets `gno test` resolve the import locally.
+
 ## Python CLI
 
 A small CLI with no dependencies outside the standard library. `verify` and `summary` read the live realm over RPC. `status` and `render` use gnomcp instead.
@@ -152,10 +163,11 @@ You need `git` and the `gno` binary at v1.5.0 (check with `gno version`). The re
 git clone --depth 1 --branch v1.5.0 --filter=blob:none --sparse https://github.com/gnolang/gno ~/gnosrc
 git -C ~/gnosrc sparse-checkout set gnovm/stdlibs gnovm/tests/stdlibs examples
 cd realm && GNOROOT=~/gnosrc gno test -v .   # 6 realm tests, gno v1.5.0
+cd ../door && GNOROOT=~/gnosrc gno test -v .  # 5 door tests, imports the realm above
 cd .. && uv run pytest -q                    # 24 Python tests
 ```
 
-The realm tests cover the happy path, bad hashes, the score range, duplicates, the revoke rules, integer rounding and the limits below. The Python tests replay unedited RPC replies saved in `tests/fixtures/`. `gnomod.toml` declares `gno = "0.9"`, which is the module language version. The toolchain used is gno v1.5.0.
+The door tests are `TestAdmitNeedsAnAttestation`, `TestAdmitNeedsTheMinimumScore`, `TestSeatIsLostWhenTheAttestationIsRevoked`, `TestVerifyPageAnswersFromTheLedger` and the pinned limit. The realm tests cover the happy path, bad hashes, the score range, duplicates, the revoke rules, integer rounding and the limits below. The Python tests replay unedited RPC replies saved in `tests/fixtures/`. `gnomod.toml` declares `gno = "0.9"`, which is the module language version. The toolchain used is gno v1.5.0.
 
 ## Limits
 
