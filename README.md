@@ -13,7 +13,7 @@ Demo video: https://raw.githubusercontent.com/manderson240/aegis-attest-realm/ma
 - Realm: `gno.land/r/g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql/aegis_attest`
 - Page: https://onyx.testnets.gno.land/r/g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql/aegis_attest
 - Deploy tx: `b30df7b8c0003d6da0cea2b60310c23078d8ad6455b701b7897a6014603921af` at height `1416709` (gas used `17646062`). An earlier broadcast at height `1416565` was `648dbf9f76ac0a04c9a108e586e98847aa40c7eef3715acf24b77d3340accb93`.
-- The deployed `aegis_attest.gno` is byte for byte the file in `realm/`. I fetched it with `vm/qfile` on 2026-11-26 and `cmp` reports no difference (SHA-256 `ef5e3393655f8dea349ef29f91abff0135d470d8a298b3751773ab1a62e2e520`, 11639 bytes).
+- The deployed `aegis_attest.gno` is byte for byte the file in `realm/`. I fetched it with `vm/qfile` on 2026-11-26 and again on 2026-12-05 and `cmp` reports no difference (SHA-256 `ef5e3393655f8dea349ef29f91abff0135d470d8a298b3751773ab1a62e2e520`, 11639 bytes).
 
 Anyone can repeat the check with no key:
 
@@ -23,6 +23,30 @@ curl -s "https://rpc.onyx.testnets.gno.land:443/abci_query?path=%22vm/qfile%22&d
   | python3 -c "import sys,json,base64;print(base64.b64decode(json.load(sys.stdin)['result']['response']['ResponseBase']['Data']).decode(),end='')" > deployed.gno
 cmp deployed.gno realm/aegis_attest.gno && echo identical
 ```
+
+## For judges
+
+| Organizer criterion | Evidence |
+|---|---|
+| Technical quality (40) | Realm [`realm/aegis_attest.gno`](realm/aegis_attest.gno), 6 realm tests plus 24 Python tests (see Tests), deployed file identical to the repo file (command below), limits pinned by `TestKnownLimits` |
+| User appeal (20) | Live dashboard page at the realm link above, a keyless `aegis-attest verify --file` check, a prefilled Register Agent link built with `txlink` |
+| Creativity (20) | A public, revocable hash ledger with a running score for AI agent work. See How it works |
+| Docs and demo (20) | This README, [demo video](https://raw.githubusercontent.com/manderson240/aegis-attest-realm/main/docs/aegis_attest_demo.mp4), [architecture diagram](docs/architecture_diagram.png), [receipts](docs/live_onyx_receipts.json) |
+| Required: testnet deployment link | https://onyx.testnets.gno.land/r/g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql/aegis_attest |
+| Required: genuine Gno component | A realm with avl trees, `Render`, `txlink`, events and `IsUserCall` guards |
+
+Read-only commands, values last read on 2026-12-05 (the height grows, the counts did not change):
+
+```bash
+R=gno.land/r/g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql/aegis_attest
+gnokey query vm/qeval -remote https://rpc.onyx.testnets.gno.land:443 -data "$R.GetSummary()"
+# ("agents=1|total_attestations=5|active=4|revoked=1|height=1648754" string)
+gnokey query vm/qeval -remote https://rpc.onyx.testnets.gno.land:443 \
+  -data "$R.GetAgentScoreBps(\"g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql\")"
+# (7864 int)
+```
+
+The team keys are mine, so this is not retention usage from outside wallets.
 
 ## Quickstart
 
@@ -122,7 +146,7 @@ uv run aegis-attest render    # live dashboard markdown through gnomcp
 
 ## Tests
 
-You need `git` and the `gno` binary at v1.5.0 (check with `gno version`). The realm tests need the gno source tree for its standard library. The prebuilt `gno` binary has a path baked in, so point `GNOROOT` at a sparse clone (this worked on 2026-11-26 and again on 2026-12-03):
+You need `git` and the `gno` binary at v1.5.0 (check with `gno version`). The realm tests need the gno source tree for its standard library. The prebuilt `gno` binary has a path baked in, so point `GNOROOT` at a sparse clone (this worked on 2026-11-26, 2026-12-03 and 2026-12-05):
 
 ```bash
 git clone --depth 1 --branch v1.5.0 --filter=blob:none --sparse https://github.com/gnolang/gno ~/gnosrc
@@ -145,7 +169,7 @@ These are real. The first five are pinned by `TestKnownLimits`, so a change in b
 - The revoke reason is stored and emitted as an event but not shown on the page.
 - Revoking attestation `#4` (`demo:revocation-proof`) left the score at `8021` bps, because `RevokeAttestation` does not take revoked entries out of the score. The state at the 2026-12-01 snapshot is `agents=1|total_attestations=5|active=4|revoked=1|height=1552778`, with a score of `7864` after the second author's review.
 
-The realm on chain cannot be edited, so fixes for these go into a new version. Next on my list: recompute the score on revoke, show the revoke reason, and an optional allow list of reviewers per task.
+The realm on chain cannot be edited, so fixes for these go into a new version.
 
 ## Future roadmap
 
