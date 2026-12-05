@@ -80,7 +80,7 @@ Reading costs nothing. The gnoweb page shows totals, agents and recent attestati
 
 ### Aegis Door (written, not deployed)
 
-`door/` holds a second realm, `aegis_door`, that imports the deployed realm and reads it live. An agent takes a seat with `Admit` by pointing at its own active attestation and a score of 7000 bps or more. Revoking the attestation in the first realm shows `SEAT LOST` in the door with no action there. A `verify/<address>/<task>/<sha256>` page answers the keyless check in gnoweb. 5 door tests pass with `GNOROOT=<gno source> gno test -v .` inside `door/`. I have not deployed it, so it is not part of the live entry. The v1 realm is unchanged.
+`door/` holds a second realm, `aegis_door`, that imports the deployed realm and reads it live. An agent takes a seat with `Admit` by pointing at its own active attestation and a score of 7000 bps or more. Revoking the attestation in the first realm shows `SEAT LOST` in the door with no action there. A `verify/<address>/<task>/<sha256>` page answers the keyless check in gnoweb. 9 door tests pass with `GNOROOT=<gno source> gno test -v .` inside `door/`. I have not deployed it, so it is not part of the live entry. The v1 realm is unchanged.
 
 ### How to try it
 

@@ -110,3 +110,77 @@ func TestKnownLimitSelfAttestationOpensTheDoor(cur realm, t *testing.T) {
 	Admit(cross(cur), "self-task", digestA)
 	uassert.True(t, HasSeat(selfie))
 }
+
+const hostileTask = "t|x\n# PWNED [evil](http://e.com)"
+
+// DISCRIMINATING: a hostile task must not inject markup into the seat page or the verify page,
+// and the seat must still hold because the stored task is the one the ledger matched.
+func TestHostileTaskCannotInjectMarkup(cur realm, t *testing.T) {
+	hostile := testutils.TestAddress("hostile")
+	testing.SetRealm(testing.NewUserRealm(reviewer))
+	aegis_attest.SubmitAttestation(cross(cur), hostile, hostileTask, digestA, 9000, "fine")
+	testing.SetRealm(testing.NewUserRealm(hostile))
+	Admit(cross(cur), hostileTask, digestA)
+	uassert.True(t, HasSeat(hostile))
+
+	page := Render("")
+	uassert.False(t, strings.Contains(page, "\n# PWNED"))
+	uassert.False(t, strings.Contains(page, "](http://e.com)"))
+	uassert.True(t, strings.Contains(page, "t/x # PWNED"))
+
+	v := renderVerify(hostile.String(), hostileTask, digestA)
+	uassert.False(t, strings.Contains(v, "\n# PWNED"))
+	uassert.False(t, strings.Contains(v, "](http://e.com)"))
+	uassert.True(t, strings.Contains(v, "**VERIFIED**"))
+}
+
+// DISCRIMINATING: the score term of stillHolds. The attestation stays active while the
+// agent's score falls under the line through later low-score attestations.
+func TestSeatIsLostWhenTheScoreFalls(cur realm, t *testing.T) {
+	faller := testutils.TestAddress("faller")
+	testing.SetRealm(testing.NewUserRealm(reviewer))
+	aegis_attest.SubmitAttestation(cross(cur), faller, "good-task", digestA, 9000, "good")
+	testing.SetRealm(testing.NewUserRealm(faller))
+	Admit(cross(cur), "good-task", digestA)
+	uassert.True(t, HasSeat(faller))
+
+	testing.SetRealm(testing.NewUserRealm(reviewer))
+	aegis_attest.SubmitAttestation(cross(cur), faller, "bad-task", digestB, 0, "bad")
+	uassert.True(t, aegis_attest.VerifyEvidenceHash(faller, "good-task", digestA))
+	uassert.True(t, aegis_attest.GetAgentScoreBps(faller) < MinScoreBps)
+	uassert.False(t, HasSeat(faller))
+	row := rowFor(Render(""), faller.String())
+	uassert.True(t, strings.Contains(row, "SEAT LOST"))
+	uassert.False(t, strings.Contains(row, "SEATED"))
+}
+
+func rowFor(page, agent string) string {
+	for _, line := range strings.Split(page, "\n") {
+		if strings.Contains(line, agent) {
+			return line
+		}
+	}
+	return ""
+}
+
+// DISCRIMINATING: the seat page shows the score the seat was admitted at.
+func TestSeatPageShowsScoreAtAdmit(cur realm, t *testing.T) {
+	shown := testutils.TestAddress("shown")
+	testing.SetRealm(testing.NewUserRealm(reviewer))
+	aegis_attest.SubmitAttestation(cross(cur), shown, "shown-task", digestA, 8123, "ok")
+	testing.SetRealm(testing.NewUserRealm(shown))
+	Admit(cross(cur), "shown-task", digestA)
+	uassert.True(t, strings.Contains(rowFor(Render(""), shown.String()), "`8123` | `8123`"))
+}
+
+// DISCRIMINATING: Admit refuses a call that did not come straight from a user.
+func TestAdmitRefusesACodeCaller(cur realm, t *testing.T) {
+	viaCode := testutils.TestAddress("via-code")
+	testing.SetRealm(testing.NewUserRealm(reviewer))
+	aegis_attest.SubmitAttestation(cross(cur), viaCode, "code-task", digestA, 9000, "ok")
+	testing.SetRealm(testing.NewCodeRealm("gno.land/r/test/middleman"))
+	uassert.AbortsContains(t, cur, "direct EOA call required", func() {
+		Admit(cross(cur), "code-task", digestA)
+	})
+	uassert.False(t, HasSeat(viaCode))
+}
