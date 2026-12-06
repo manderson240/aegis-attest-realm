@@ -49,7 +49,7 @@ Aegis Attest is a realm on the Gno.land onyx-1 testnet at `gno.land/r/g185lernv9
 
 The realm checks that the hash is 64 hex characters and refuses a second attestation for the same agent, task and hash. The first attestation sets an agent's score, and each later one moves it 30 percent of the way toward the new value. Only the author of an attestation can revoke it. Revoked entries stay on the page marked REVOKED.
 
-Reading costs nothing. The gnoweb page shows totals, agents and recent attestations. `VerifyEvidenceHash` answers whether a hash was attested for an agent and task. The Python command `aegis-attest verify --file report.pdf --subject <g1 address> --task task-42` hashes the file, checks the input, and asks the live realm over plain RPC, with no key.
+Try it with no key: open the realm page, then run `uv run aegis-attest verify --file docs/review_onyx_1552732.md --subject g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql --task review:aegis-attest-onyx-1`, which returned `attested: true` on 2026-12-06 against the live realm. Changing one byte of the file turns it `false`. Reading costs nothing. The gnoweb page shows totals, agents and recent attestations. `VerifyEvidenceHash` answers whether a hash was attested for an agent and task. The Python command `aegis-attest verify --file report.pdf --subject <g1 address> --task task-42` hashes the file, checks the input, and asks the live realm over plain RPC, with no key.
 
 ### Verification
 

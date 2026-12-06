@@ -8,6 +8,23 @@ I built it because agent output usually disappears into logs. A small on-chain l
 
 Demo video: https://raw.githubusercontent.com/manderson240/aegis-attest-realm/main/docs/aegis_attest_demo.mp4
 
+## Try it in under a minute
+
+No key and no wallet. Output captured on 2026-12-06 from the live `onyx-1` realm, height `1672083` at that read (the height grows, the counts did not change).
+
+1. Open the dashboard: https://onyx.testnets.gno.land/r/g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql/aegis_attest . It showed agent `aegis-attest`, four `VERIFIED` rows and one `REVOKED` row (I counted the words in the page HTML, HTTP 200).
+2. Check a file from this repo against the ledger. Expect `"attested": true`:
+
+```bash
+uv sync && uv run aegis-attest verify --file docs/review_onyx_1552732.md --subject g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql --task review:aegis-attest-onyx-1
+# {"sha256": "9e139edc...702f04", "subject": "g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql", "task": "review:aegis-attest-onyx-1", "attested": true}
+```
+
+3. Change one byte of the file and run it again. The hash changes and `attested` turns `false`.
+4. Read the totals: `uv run aegis-attest summary` returned `("agents=1|total_attestations=5|active=4|revoked=1|height=1672083" string)`. The agent score read returned `(7864 int)`.
+
+The door realm in `door/` is built and tested but not deployed. A judge cannot open it on chain yet. The page `.../r/g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql/aegis_door` returned HTTP 404 on 2026-12-06. Deploy steps are in [DEPLOY.md](DEPLOY.md). Until then the v1 realm above is the live entry, and the [Aegis Door](#aegis-door-written-not-deployed) section describes the door as written.
+
 ## Live deployment
 
 - Realm: `gno.land/r/g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql/aegis_attest`
