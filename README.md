@@ -112,7 +112,7 @@ cmp deployed.gno realm/aegis_attest.gno && echo identical
 
 | Organizer criterion | Evidence |
 |---|---|
-| Technical quality (40) | Realm [`realm/aegis_attest.gno`](realm/aegis_attest.gno), 6 realm tests plus 67 Python tests (see Tests), including a check that the browser page sends the same query as the CLI, deployed file identical to the repo file (command below), limits pinned by `TestKnownLimits` |
+| Technical quality (40) | Realm [`realm/aegis_attest.gno`](realm/aegis_attest.gno), 6 realm tests plus 70 Python tests (see Tests), including a check that the browser page sends the same query as the CLI, deployed file identical to the repo file (command below), limits pinned by `TestKnownLimits` |
 | User appeal (20) | A [browser verify page](docs/verify.html) that hashes your file locally and asks the live realm, the live ledger page at the realm link above, share links that let anyone check the same file against the chain, a keyless `aegis-attest verify --file` check, a prefilled Register Agent link built with `txlink` |
 | Creativity (20) | A public, revocable hash ledger with a running score for AI agent work. See How it works. A second realm, live on onyx-1, seats agents by reading this ledger across realms (`door/`, see Aegis Door) |
 | Docs and demo (20) | This README, [demo video](https://raw.githubusercontent.com/manderson240/aegis-attest-realm/main/docs/aegis_attest_demo.mp4), [architecture diagram](docs/architecture_diagram.png), [receipts](docs/live_onyx_receipts.json) |
@@ -183,6 +183,7 @@ Both keys are mine, so #5 shows how a second author moves the score. It is not a
 - `RevokeAttestation(id, reason)` can only be called by the author. The entry stays on the page marked `REVOKED`. The reason is optional, is stored, and is emitted in the `AttestationRevoked` event.
 - Reads are free: `Render("")` for the dashboard, `Render("agent/<address>")` for one agent, `GetSummary()`, `GetAgentScoreBps(addr)` and `VerifyEvidenceHash(subject, task, hash)`.
 - Every write requires a direct call from a user account (`IsUserCall`), so other realms cannot write on someone's behalf.
+- Storage is four `avl.Tree`s: agents by address, attestations by zero padded id, a per subject index, and `dedupIndex` keyed by `<subject>|<task>|<sha256>`. That composite key makes the duplicate check and `VerifyEvidenceHash` one O(log n) lookup however large the ledger grows.
 
 ## Try it with gnokey
 
@@ -242,6 +243,8 @@ uv run aegis-attest render    # live dashboard markdown through gnomcp
 
 `digest` hashes `receipt|task|payload` with each part trimmed and the task lower-cased. It is a convenience for agents that want a stable hash of a receipt. Any SHA-256 works with the realm.
 
+`uv run python scripts/usage.py` counts use from chain state: attestations, distinct authors, registered agents and door seats. Every address that is not one of my keys (my two signing keys and a test key I funded) is counted apart as "outside", since team funded wallets do not count as use. Today all of those counts are 0.
+
 ## Tests
 
 You need `git` and the `gno` binary at v1.5.0 (check with `gno version`). The realm tests need the gno source tree for its standard library. The prebuilt `gno` binary has a path baked in, so get a source tree and point `GNOROOT` at it. A sparse clone works. Set `GNOSRC` to any empty directory you like (this worked on 2026-11-26, 2026-12-03 and 2026-12-05):
@@ -251,7 +254,7 @@ git clone --depth 1 --branch v1.5.0 --filter=blob:none --sparse https://github.c
 git -C "$GNOSRC" sparse-checkout set gnovm/stdlibs gnovm/tests/stdlibs examples
 cd realm && GNOROOT="$GNOSRC" gno test -v .   # 6 realm tests, gno v1.5.0
 cd ../door && GNOROOT="$GNOSRC" gno test -v .  # 15 door tests, imports the realm above
-cd .. && uv run pytest -q                    # 67 Python tests
+cd .. && uv run pytest -q                    # 70 Python tests
 ```
 
 `scripts/gno_test.sh` runs both suites in one command. It uses `$GNOROOT` if you set it, otherwise it makes a sparse shallow clone of gno at v1.5.0 into a cache dir, and it installs `gno` v1.5.0 only if the one on your PATH is another version. The full output of a run on 2026-12-10 is in [docs/gno_test_transcript.txt](docs/gno_test_transcript.txt).
@@ -278,6 +281,21 @@ The realm on chain cannot be edited, so fixes for these go into a new version. T
 | Revoke does not recompute the score | Score stays at the old EMA | Not fixable in the door. It only reads `GetAgentScoreBps`, which is the stored score, and v1 exposes no per attestation scores to rebuild it from |
 | A revoked hash cannot be resubmitted | Refused as a duplicate | Not fixable in the door. The ledger lives in v1, and the door cannot write to it or read which hash was revoked |
 | `NOT VERIFIED` cannot tell revoked from missing | One bool | Same. v1 only returns a bool |
+
+### Page size limits (measured)
+
+Both home pages list every entry, so their cost grows with use. A query on chain is capped at 3,000,000,000 gas. `scripts/render_cost.sh` registers agents and seats on scratch copies of the two realms and prints the gas of `Render("")`, in [docs/render_cost.txt](docs/render_cost.txt):
+
+| Entries | Ledger home, agents | Door home, seats |
+| --- | --- | --- |
+| 50 | 43 M | 142 M |
+| 200 | 174 M | 583 M |
+| 500 | | 1,552 M |
+| 1000 | 1,135 M | 3,394 M, over the cap |
+| 2000 | 2,964 M | |
+| 3000 | 5,496 M, over the cap | |
+
+So the ledger home stops rendering a little past 2000 agents and the door home somewhere between 500 and 1000 seats, since each seat costs two cross realm reads. These are VM gas from `gno test`. On chain each query also pays for store reads, so the real limit is at or below these counts. Verifying a file and `GetSummary` stay cheap at any size, because they never walk a tree. The agent page walks only that agent's own entries. Today the ledger has 1 agent and the door 1 seat. The fix for a v2 of either realm is a `?page=` cursor that walks the tree with `IterateByOffset` and a fixed page size. I am not redeploying the door for it now: a redeploy is a new path signed from my key, and the deployed file would no longer match the one this README checks.
 
 ## Future roadmap
 

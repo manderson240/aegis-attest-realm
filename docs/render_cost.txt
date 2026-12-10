@@ -1,0 +1,10 @@
+gno version: v1.5.0, ceiling 3000000000
+realm 50 agents render gas 43407564
+realm 200 agents render gas 173916698
+realm 1000 agents render gas 1134537459
+realm 2000 agents render gas 2963911479
+realm 3000 agents render gas 5495203079
+door 50 seats render gas 141762051
+door 200 seats render gas 582620217
+door 500 seats render gas 1551334402
+door 1000 seats render gas 3393702920

@@ -1,9 +1,9 @@
-"""Count real use of the live ledger and door from chain state, with my own two keys kept apart.
+"""Count real use of the live ledger and door from chain state, with my own keys kept apart.
 
 Usage: uv run python scripts/usage.py [--json]
 
 Every number comes from a keyless vm/qeval read of onyx-1 state. "Outside" means an address that is
-not one of my two keys, so a count of 0 means nobody else has used it yet.
+not one of my keys, so a count of 0 means nobody else has used it yet.
 """
 
 from __future__ import annotations
@@ -13,10 +13,13 @@ import sys
 
 from aegis_attest.client import DEFAULT_REALM_PATH, fetch_abci, qeval
 
+# My two keys, plus the throwaway key I funded on 2026-12-10 to test the README line from a fresh key.
+# Team funded wallets do not count toward usage, so all three stay out of every "outside" count.
 OWN_KEYS = frozenset(
     {
         "g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql",
         "g1k2vrxqud4d3yuy2sgpduf7qgnrlesvmzcnsjrk",
+        "g1khzn40yxc3929jr00m4mm5tggzzaru3w2zduw2",
     }
 )
 DOOR_PATH = DEFAULT_REALM_PATH.rsplit("/", 1)[0] + "/aegis_door"

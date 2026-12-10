@@ -13,6 +13,7 @@ SPEC.loader.exec_module(usage)
 
 MINE = "g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql"
 MINE2 = "g1k2vrxqud4d3yuy2sgpduf7qgnrlesvmzcnsjrk"
+TESTKEY = "g1khzn40yxc3929jr00m4mm5tggzzaru3w2zduw2"  # the throwaway key I funded, still team funded
 STRANGER = "g1strangerxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
 
 
@@ -42,13 +43,13 @@ def _fetch_for(attestations: str, agents: str, seats: str):
 
 def test_only_my_keys_gives_honest_zero_outside():
     fetch = _fetch_for(
-        f"{MINE} {MINE} VERIFIED\\n{MINE2} {MINE} VERIFIED\\n{MINE} {MINE} REVOKED\\n",
+        f"{MINE} {MINE} VERIFIED\\n{MINE2} {MINE} VERIFIED\\n{MINE} {MINE} REVOKED\\n{TESTKEY} {TESTKEY} VERIFIED\\n",
         f"{MINE}\\n",
         f"{MINE}\\n",
     )
     got = usage.count_usage(fetch=fetch)
-    assert got["attestations"] == 3
-    assert got["attestations_by_my_keys"] == 3
+    assert got["attestations"] == 4
+    assert got["attestations_by_my_keys"] == 4
     assert got["attestations_by_outside_authors"] == 0
     assert got["outside_authors"] == 0
     assert got["outside_subjects_attested"] == 0
