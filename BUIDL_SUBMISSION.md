@@ -34,7 +34,7 @@ Mike Anderson
 - Live door realm on onyx-1: https://onyx.testnets.gno.land/r/g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql/aegis_door
 - Verify a file in the browser: https://manderson240.github.io/aegis-attest-realm/verify.html
 - A shared check of the sample file: https://manderson240.github.io/aegis-attest-realm/verify.html?agent=g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql&task=review%3Aaegis-attest-onyx-1&hash=9e139edc3e59f0dfb4180764afac5d7991b677d0972a17568b28741bad702f04
-- Demo video: https://raw.githubusercontent.com/manderson240/aegis-attest-realm/main/docs/aegis_attest_demo.mp4 (88 s, 2560x1440)
+- Demo video: https://raw.githubusercontent.com/manderson240/aegis-attest-realm/main/docs/aegis_attest_demo.mp4 (111 s, 2560x1440, includes a live read of the door realm)
 
 ### Contact
 - Telegram: `manderson240`
