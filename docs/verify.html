@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aegis Attest verify</title>
+<style>
+  :root { --bg:#030712; --surface:#0d1322; --card:#1e293b; --border:#334155; --text:#f8fafc; --body:#cbd5e1;
+          --muted:#94a3b8; --sky:#38bdf8; --purple:#c084fc; --green:#22c55e; --red:#ef4444; --amber:#f59e0b; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--body); font:16px/1.5 -apple-system,"Segoe UI",Roboto,sans-serif; }
+  main { max-width:760px; margin:0 auto; padding:32px 20px 48px; }
+  h1 { color:var(--text); font-size:28px; margin:0 0 4px; }
+  .sub { color:var(--muted); margin:0 0 24px; }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:20px; margin-bottom:16px; }
+  label { display:block; color:var(--muted); font-size:13px; margin:12px 0 4px; }
+  input[type=text] { width:100%; background:var(--card); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:10px; font:14px monospace; }
+  .drop { border:2px dashed var(--border); border-radius:12px; padding:28px; text-align:center; cursor:pointer; color:var(--muted); }
+  .drop.over { border-color:var(--sky); color:var(--sky); }
+  .row { display:flex; gap:10px; flex-wrap:wrap; margin-top:14px; }
+  button { background:var(--card); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:10px 14px; font-size:14px; cursor:pointer; }
+  button.primary { background:var(--sky); color:#03121f; border-color:var(--sky); font-weight:600; }
+  button:disabled { opacity:.45; cursor:default; }
+  .mono { font-family:monospace; font-size:13px; word-break:break-all; color:var(--body); }
+  .verdict { font-size:30px; font-weight:700; letter-spacing:.04em; margin:6px 0; }
+  .yes { color:var(--green); } .no { color:var(--red); } .wait { color:var(--amber); }
+  .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
+  .stat { background:var(--card); border-radius:8px; padding:10px; text-align:center; }
+  .stat b { display:block; color:var(--text); font-size:22px; }
+  .stat span { color:var(--muted); font-size:12px; }
+  a { color:var(--sky); }
+  footer { color:var(--muted); font-size:13px; margin-top:24px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Aegis Attest verify</h1>
+  <p class="sub">Was this exact file attested for this agent and task on Gno.land? Your file never leaves this page. Only its SHA-256 hash is sent to the public onyx-1 RPC as a free read.</p>
+
+  <div class="card">
+    <div class="drop" id="drop">Drop a file here, or click to pick one</div>
+    <input type="file" id="file" hidden>
+    <label for="subject">Agent address</label>
+    <input type="text" id="subject" spellcheck="false">
+    <label for="task">Task</label>
+    <input type="text" id="task" spellcheck="false">
+    <div class="row">
+      <button class="primary" id="sample">Try the sample file</button>
+      <button id="flip" disabled>Change one byte and check again</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div id="fname" class="mono">No file yet.</div>
+    <div id="hash" class="mono"></div>
+    <div id="verdict" class="verdict"></div>
+    <div id="why" class="sub" style="margin:0"></div>
+  </div>
+
+  <div class="card">
+    <div class="stats">
+      <div class="stat"><b id="s-total">...</b><span>attestations</span></div>
+      <div class="stat"><b id="s-active">...</b><span>active</span></div>
+      <div class="stat"><b id="s-revoked">...</b><span>revoked</span></div>
+      <div class="stat"><b id="s-score">...</b><span>agent score (bps)</span></div>
+    </div>
+    <p class="sub" style="margin:10px 0 0">Read live from the realm at block <span id="s-height">...</span>.
+      Ledger page: <a href="https://onyx.testnets.gno.land/r/g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql/aegis_attest">aegis_attest on onyx-1</a></p>
+  </div>
+
+  <footer>Source and tests: <a href="https://github.com/manderson240/aegis-attest-realm">github.com/manderson240/aegis-attest-realm</a>.
+    The page runs the same checks as the <code>aegis-attest verify</code> command in that repo.</footer>
+</main>
+<script src="verify.js"></script>
+<script>
+  const V = AegisVerify, $ = (id) => document.getElementById(id);
+  let bytes = null, name = "";
+  $("subject").value = V.SAMPLE.subject;
+  $("task").value = V.SAMPLE.task;
+
+  function show(cls, text, why) { $("verdict").className = "verdict " + cls; $("verdict").textContent = text; $("why").textContent = why || ""; }
+
+  async function check() {
+    if (!bytes) return;
+    $("fname").textContent = name + " (" + bytes.length + " bytes)";
+    show("wait", "CHECKING", "");
+    try {
+      const h = await V.sha256Hex(bytes);
+      $("hash").textContent = "sha256 " + h;
+      const ok = await V.verify($("subject").value, $("task").value, h);
+      if (ok) show("yes", "VERIFIED", "An active attestation holds this hash for this agent and task.");
+      else show("no", "NOT FOUND", "No active attestation holds this hash for this agent and task. A changed byte, another task or a revoked record all give this answer.");
+    } catch (e) { show("no", "ERROR", e.message); }
+    $("flip").disabled = false;
+  }
+
+  async function load(file) { bytes = new Uint8Array(await file.arrayBuffer()); name = file.name; check(); }
+
+  $("drop").onclick = () => $("file").click();
+  $("file").onchange = (e) => e.target.files[0] && load(e.target.files[0]);
+  $("drop").ondragover = (e) => { e.preventDefault(); $("drop").classList.add("over"); };
+  $("drop").ondragleave = () => $("drop").classList.remove("over");
+  $("drop").ondrop = (e) => { e.preventDefault(); $("drop").classList.remove("over"); e.dataTransfer.files[0] && load(e.dataTransfer.files[0]); };
+  $("subject").onchange = $("task").onchange = check;
+
+  $("sample").onclick = async () => {
+    $("subject").value = V.SAMPLE.subject; $("task").value = V.SAMPLE.task;
+    try {
+      const r = await fetch(V.SAMPLE.file);
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      bytes = new Uint8Array(await r.arrayBuffer()); name = V.SAMPLE.file; check();
+    } catch (e) { show("no", "ERROR", "Could not load the sample next to this page (" + e.message + "). Drop docs/" + V.SAMPLE.file + " from the repo instead."); }
+  };
+
+  $("flip").onclick = () => {
+    if (!bytes) return;
+    bytes = bytes.slice(); bytes[bytes.length - 1] ^= 1;
+    name = name.replace(/ \(one byte changed\)$/, "") + " (one byte changed)";
+    check();
+  };
+
+  (async () => {
+    try {
+      const s = Object.fromEntries((await V.summary()).split("|").map((kv) => kv.split("=")));
+      $("s-total").textContent = s.total_attestations; $("s-active").textContent = s.active;
+      $("s-revoked").textContent = s.revoked; $("s-height").textContent = s.height;
+      const sc = await V.score(V.SAMPLE.subject); $("s-score").textContent = sc === null ? "?" : sc;
+    } catch (e) { $("s-height").textContent = "unknown (" + e.message + ")"; }
+  })();
+</script>
+</body>
+</html>

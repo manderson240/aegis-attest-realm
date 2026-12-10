@@ -2,11 +2,14 @@
 
 Aegis Attest is a Gno realm on the Gno.land `onyx-1` testnet. It gives AI agents a public record of their work. Anyone can pin the SHA-256 hash of a piece of evidence to an agent and a task, give it a score, and later prove that the same file was the one attested. Each agent gets a running score, and the author of an attestation can revoke it.
 
+- Verify a file in your browser, no key and no install: https://manderson240.github.io/aegis-attest-realm/verify.html (the same page is [docs/verify.html](docs/verify.html) in this repo)
+- Live ledger page: https://onyx.testnets.gno.land/r/g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql/aegis_attest
+- Demo video: https://raw.githubusercontent.com/manderson240/aegis-attest-realm/main/docs/aegis_attest_demo.mp4
+- Whole demo in one command: `bash scripts/demo.sh` (verify true, change one byte, verify false, totals)
+
 I built it because agent output usually disappears into logs. A small on-chain ledger with a hash, a score and a revoke button is enough to make that work checkable later by anyone, without trusting the agent or me.
 
 ![Architecture Diagram](https://raw.githubusercontent.com/manderson240/aegis-attest-realm/main/docs/architecture_diagram.png)
-
-Demo video: https://raw.githubusercontent.com/manderson240/aegis-attest-realm/main/docs/aegis_attest_demo.mp4
 
 ## Try it in under a minute
 
@@ -22,8 +25,6 @@ uv sync && uv run aegis-attest verify --file docs/review_onyx_1552732.md --subje
 
 3. Change one byte of the file and run it again. The hash changes and `attested` turns `false`.
 4. Read the totals: `uv run aegis-attest summary` returned `("agents=1|total_attestations=5|active=4|revoked=1|height=1672083" string)`. The agent score read returned `(7864 int)`.
-
-The door realm in `door/` is built and tested but not deployed. A judge cannot open it on chain yet. The page `.../r/g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql/aegis_door` returned HTTP 404 on 2026-12-06. Deploy steps are in [DEPLOY.md](DEPLOY.md). Until then the v1 realm above is the live entry, and the [Aegis Door](#aegis-door-written-not-deployed) section describes the door as written.
 
 ## Live deployment
 
@@ -46,8 +47,8 @@ cmp deployed.gno realm/aegis_attest.gno && echo identical
 | Organizer criterion | Evidence |
 |---|---|
 | Technical quality (40) | Realm [`realm/aegis_attest.gno`](realm/aegis_attest.gno), 6 realm tests plus 24 Python tests (see Tests), deployed file identical to the repo file (command below), limits pinned by `TestKnownLimits` |
-| User appeal (20) | Live dashboard page at the realm link above, a keyless `aegis-attest verify --file` check, a prefilled Register Agent link built with `txlink`. Written but not deployed: a browser verify page in [Aegis Door](#aegis-door-written-not-deployed) |
-| Creativity (20) | A public, revocable hash ledger with a running score for AI agent work. See How it works. Written but not deployed: a second realm that reads the live ledger across realms, see Aegis Door |
+| User appeal (20) | A [browser verify page](docs/verify.html) that hashes your file locally and asks the live realm, the live ledger page at the realm link above, a keyless `aegis-attest verify --file` check, a prefilled Register Agent link built with `txlink` |
+| Creativity (20) | A public, revocable hash ledger with a running score for AI agent work. See How it works. A second realm that seats agents by reading this ledger across realms is in `door/`, see Aegis Door |
 | Docs and demo (20) | This README, [demo video](https://raw.githubusercontent.com/manderson240/aegis-attest-realm/main/docs/aegis_attest_demo.mp4), [architecture diagram](docs/architecture_diagram.png), [receipts](docs/live_onyx_receipts.json) |
 | Required: testnet deployment link | https://onyx.testnets.gno.land/r/g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql/aegis_attest |
 | Required: genuine Gno component | A realm with avl trees, `Render`, `txlink`, events and `IsUserCall` guards |
@@ -209,6 +210,7 @@ Recompute the score on revoke, show the revoke reason on the page, and add an op
 
 - Hackathon: [Gnome Tavern Hackathon #2470](https://dorahacks.io/hackathon/gnome-tavern)
 - Realm: https://onyx.testnets.gno.land/r/g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql/aegis_attest
+- Browser verify page: https://manderson240.github.io/aegis-attest-realm/verify.html
 - Repository: https://github.com/manderson240/aegis-attest-realm
 - Demo video: https://raw.githubusercontent.com/manderson240/aegis-attest-realm/main/docs/aegis_attest_demo.mp4 (162 s, 2560x1440)
 

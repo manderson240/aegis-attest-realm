@@ -1,0 +1,60 @@
+// Verify an Aegis Attest record from the browser. Free reads over public RPC, no key, no wallet.
+// The same checks as src/aegis_attest/client.py, so the page and the CLI agree.
+(function (root) {
+  const RPC = "https://rpc.onyx.testnets.gno.land:443";
+  const REALM = "gno.land/r/g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql/aegis_attest";
+  const SAMPLE = {
+    file: "review_onyx_1552732.md",
+    subject: "g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql",
+    task: "review:aegis-attest-onyx-1",
+  };
+
+  async function sha256Hex(bytes) {
+    const d = new Uint8Array(await root.crypto.subtle.digest("SHA-256", bytes));
+    return Array.from(d, (b) => b.toString(16).padStart(2, "0")).join("");
+  }
+
+  function hex(s) {
+    return Array.from(new TextEncoder().encode(s), (b) => b.toString(16).padStart(2, "0")).join("");
+  }
+
+  // The realm cleans a task id this way before it builds the lookup key.
+  function cleanTask(task) {
+    return task.replace(/\r|\n/g, " ").replace(/\|/g, "/").trim().slice(0, 96);
+  }
+
+  async function qeval(expr) {
+    const url = RPC + '/abci_query?path=%22vm/qeval%22&data=0x' + hex(REALM + "." + expr);
+    const res = await root.fetch(url);
+    if (!res.ok) throw new Error("RPC returned HTTP " + res.status);
+    const base = (await res.json()).result.response.ResponseBase;
+    if (base.Error) throw new Error("qeval failed: " + JSON.stringify(base.Error));
+    const bin = atob(base.Data || "");
+    return new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0)));
+  }
+
+  // Checked here first, because VerifyEvidenceHash on chain panics on a malformed hash.
+  async function verify(subject, task, digest) {
+    subject = subject.trim();
+    if (!/^g1[0-9a-z]{38}$/.test(subject)) throw new Error("The agent must be a g1 address.");
+    task = cleanTask(task);
+    if (!task || /["\\]/.test(task)) throw new Error("The task must be set and contain no double quote or backslash.");
+    if (!/^[0-9a-f]{64}$/.test(digest)) throw new Error("The hash must be 64 hex characters.");
+    const raw = await qeval('VerifyEvidenceHash("' + subject + '","' + task + '","' + digest + '")');
+    return raw.startsWith("(true ");
+  }
+
+  async function summary() {
+    const raw = await qeval("GetSummary()");
+    const m = raw.match(/"([^"]*)"/);
+    return m ? m[1] : raw;
+  }
+
+  async function score(subject) {
+    const raw = await qeval('GetAgentScoreBps("' + subject + '")');
+    const m = raw.match(/^\((-?\d+) int\)/);
+    return m ? Number(m[1]) : null;
+  }
+
+  root.AegisVerify = { RPC, REALM, SAMPLE, sha256Hex, cleanTask, verify, summary, score };
+})(globalThis);
