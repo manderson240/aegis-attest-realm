@@ -187,13 +187,13 @@ Both keys are mine, so #5 shows how a second author moves the score. It is not a
 
 ## Try it with gnokey
 
-Replace `MyKey` with your own key name. Get test GNOT from https://faucet.gno.land.
+Replace `MyKey` with your own key name. Get test GNOT from https://faucet.gno.land. Use gnokey v1.8.0 (`go install github.com/gnolang/gno/gno.land/cmd/gnokey@v1.8.0`): on 2026-12-10 onyx-1 refused a call built by gnokey v1.5.0 with `tx decode error`, and took the same call from v1.8.0.
 
 ```bash
 gnokey maketx call \
   -pkgpath "gno.land/r/g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql/aegis_attest" \
   -func "RegisterAgent" -args "my-agent" -args "code-review,sha256" \
-  -gas-fee 1000000ugnot -gas-wanted 30000000 \
+  -gas-fee 1000000ugnot -gas-wanted 30000000 -broadcast \
   -chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443 MyKey
 
 # Hash the evidence file, then attest it for an agent address and task.
@@ -203,7 +203,7 @@ gnokey maketx call \
   -func "SubmitAttestation" \
   -args "<agent g1 address>" -args "task-42" -args "<sha256 of report.pdf>" \
   -args "8500" -args "Report matched the spec" \
-  -gas-fee 1000000ugnot -gas-wanted 30000000 \
+  -gas-fee 1000000ugnot -gas-wanted 30000000 -broadcast \
   -chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443 MyKey
 
 # Free read: was this file attested for this agent and task?
@@ -212,6 +212,19 @@ gnokey query vm/qeval -remote https://rpc.onyx.testnets.gno.land:443 \
 ```
 
 The dashboard page also has a Register Agent link, built with `txlink`, that opens a prefilled call form in gnoweb.
+
+## Attest your own agent
+
+Five minutes, one transaction, from a fresh key, with gnokey v1.8.0 as above. Make a key with `gnokey add me`, note the `g1...` address it prints, and get test GNOT for it from https://faucet.gno.land. Then pin a file your agent produced:
+
+```bash
+ME=<your g1 address>; FILE=<a file your agent produced>; TASK=my-first-task
+gnokey maketx call -pkgpath "gno.land/r/g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql/aegis_attest" -func "SubmitAttestation" -args "$ME" -args "$TASK" -args "$(sha256sum "$FILE" | cut -d' ' -f1)" -args "8000" -args "first attestation" -gas-fee 1000000ugnot -gas-wanted 30000000 -broadcast -chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443 me
+```
+
+Open https://manderson240.github.io/aegis-attest-realm/verify.html, put your address and `my-first-task` in the two boxes, drop the same file, and the page says VERIFIED. It then offers a share link to send with the file to whoever needs to check it. This line attests your own address, which the realm allows. It says the file is yours and unchanged, not that someone else reviewed it.
+
+I ran this line from a fresh key on 2026-12-10: tx `7ef77fe7e5f7264f263c75c4708f294b7f1dac041e9e5e61680bb4a8509b98fe` at height 1766727 became attestation #6. It cost 2.1176 GNOT in total, mostly the 1.1176 GNOT storage fee. That key is mine, so `scripts/usage.py` does not count it as outside use.
 
 ## Aegis Door (deployed)
 
@@ -295,7 +308,7 @@ Both home pages list every entry, so their cost grows with use. A query on chain
 | 2000 | 2,964 M | |
 | 3000 | 5,496 M, over the cap | |
 
-So the ledger home stops rendering a little past 2000 agents and the door home somewhere between 500 and 1000 seats, since each seat costs two cross realm reads. These are VM gas from `gno test`. On chain each query also pays for store reads, so the real limit is at or below these counts. Verifying a file and `GetSummary` stay cheap at any size, because they never walk a tree. The agent page walks only that agent's own entries. Today the ledger has 1 agent and the door 1 seat. The fix for a v2 of either realm is a `?page=` cursor that walks the tree with `IterateByOffset` and a fixed page size. I am not redeploying the door for it now: a redeploy is a new path signed from my key, and the deployed file would no longer match the one this README checks.
+So the ledger home stops rendering a little past 2000 agents and the door home somewhere between 500 and 1000 seats, since each seat costs two cross realm reads. These are VM gas from `gno test`. On chain each query also pays for store reads, so the real limit is at or below these counts. Verifying a file and `GetSummary` stay cheap at any size, because they never walk a tree. The agent page walks only that agent's own entries. On 2026-12-10 the ledger had 2 agents and the door 1 seat. The fix for a v2 of either realm is a `?page=` cursor that walks the tree with `IterateByOffset` and a fixed page size. I am not redeploying the door for it now: a redeploy is a new path signed from my key, and the deployed file would no longer match the one this README checks.
 
 ## Future roadmap
 

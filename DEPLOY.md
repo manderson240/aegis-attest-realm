@@ -17,7 +17,7 @@ I deployed the door on 2026-12-10 with gnomcp, whose testnet keystore holds the 
 
 ## Checked on 2026-12-10 (free reads, nothing signed)
 
-- The flags used below (`-pkgpath`, `-pkgdir`, `-func`, `-args`, `-gas-fee`, `-gas-wanted`, `-broadcast`, `-chainid`, `-remote`) are the ones gnokey v1.5.0 registers in its source.
+- The flags used below (`-pkgpath`, `-pkgdir`, `-func`, `-args`, `-gas-fee`, `-gas-wanted`, `-broadcast`, `-chainid`, `-remote`) are the ones gnokey v1.5.0 registers in its source. Send with gnokey v1.8.0, though: on 2026-12-10 onyx-1 refused a call built by gnokey v1.5.0 with `tx decode error` and accepted the same call from v1.8.0.
 - The three packages the door imports (`p/moul/txlink/v0`, `p/nt/avl/v0`, `p/nt/ufmt/v0`) exist on onyx-1.
 - `aegis_door` is not on chain yet, so the path is free.
 - `VerifyEvidenceHash` for the step 4 agent, task and hash returns true, and the score is 7864, so `Admit` should pass both checks.

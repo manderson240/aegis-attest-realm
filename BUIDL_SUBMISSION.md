@@ -97,7 +97,7 @@ A Gno realm built and tested with gno v1.5.0, using avl trees, gnoweb Render pag
 
 ### Limits
 
-Anyone can attest any address, so a score is only as good as the authors behind it. Revoking does not recompute the score, a revoked hash cannot be submitted again, and the page does not show the revoke reason. `VerifyEvidenceHash` panics on a malformed hash, and the CLI checks the hash first for that reason. Five of these limits are pinned by tests. Live `onyx-1` state now holds 1 registered agent (`aegis-attest`), 4 active attestations from two keys (`delphi:0x921e3935`, `delphi:0x6d14f229`, `delphi:0x96fd0405`, `review:aegis-attest-onyx-1`), and 1 revoked demonstration attestation (`demo:revocation-proof`). Both keys are mine.
+Anyone can attest any address, so a score is only as good as the authors behind it. Revoking does not recompute the score, a revoked hash cannot be submitted again, and the page does not show the revoke reason. `VerifyEvidenceHash` panics on a malformed hash, and the CLI checks the hash first for that reason. Five of these limits are pinned by tests. Live `onyx-1` state on 2026-12-10 holds 5 active attestations from three keys (`delphi:0x921e3935`, `delphi:0x6d14f229`, `delphi:0x96fd0405`, `review:aegis-attest-onyx-1`, and `my-first-task` from a fresh key I funded to test the README line) and 1 revoked demonstration attestation (`demo:revocation-proof`). All three keys are mine, and `scripts/usage.py` counts outside use apart from them: 0 so far.
 
 ### Future roadmap
 
