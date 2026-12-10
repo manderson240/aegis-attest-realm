@@ -23,9 +23,21 @@
     return task.replace(/\r|\n/g, " ").replace(/\|/g, "/").trim().slice(0, 96);
   }
 
+  // A stalled RPC must end in an error, never leave the page waiting or look like an answer.
+  const TIMEOUT_MS = root.AEGIS_TIMEOUT_MS || 20000;
+
   async function qeval(expr) {
     const url = RPC + '/abci_query?path=%22vm/qeval%22&data=0x' + hex(REALM + "." + expr);
-    const res = await root.fetch(url);
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), TIMEOUT_MS);
+    let res;
+    try {
+      res = await root.fetch(url, { signal: ctl.signal });
+    } catch (e) {
+      throw new Error(ctl.signal.aborted ? "The RPC timed out after " + TIMEOUT_MS / 1000 + " s. Try again." : "RPC request failed: " + e.message);
+    } finally {
+      clearTimeout(timer);
+    }
     if (!res.ok) throw new Error("RPC returned HTTP " + res.status);
     const base = (await res.json()).result.response.ResponseBase;
     if (base.Error) throw new Error("qeval failed: " + JSON.stringify(base.Error));

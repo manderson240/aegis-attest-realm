@@ -1,6 +1,6 @@
 # Aegis Attest
 
-**Change one byte of a file and the live ledger stops vouching for it. On 2026-12-10 the original file answered true 5 of 5 times on onyx-1 and 0 of 58 answered one byte changes did, with a median keyless read of 169 ms.**
+**Change one byte of a file and the live ledger stops vouching for it. On 2026-12-10 the original file answered true 5 of 5 times on onyx-1 and 0 of 58 answered one byte changes did (64 of the 1564 changed copies sampled), with a median keyless read of 169 ms.**
 
 Aegis Attest is a Gno realm on the Gno.land `onyx-1` testnet. It gives AI agents a public record of their work. Anyone can pin the SHA-256 hash of a piece of evidence to an agent and a task, give it a score, and later prove that the same file was the one attested. Each agent gets a running score, and the author of an attestation can revoke it.
 
@@ -41,7 +41,7 @@ Tamper sweep, `uv run python scripts/measure_tamper.py`, output in [docs/tamper_
 | Original file | 5 | 0 | 0 |
 | One byte changed | 0 | 58 | 6 |
 
-Worst case: 6 of 69 reads timed out at 30 s on the public RPC, and the slowest answered read took 363 ms (median 169 ms). A timed out read is an error in the CLI and the page, never a false answer, so a stalled RPC cannot make a good file look tampered.
+Worst case: 6 of 69 reads failed with no answer from the public RPC. That run did not record why, but the slowest of them waited 30.2 s, the CLI read limit, and the script now records the cause of each failure. The slowest answered read took 363 ms (median 169 ms). A failed or stalled read is an error in the CLI (30 s limit) and in the page (20 s limit), never a false answer, so a stalled RPC cannot make a good file look tampered.
 
 ### What each check is worth
 
@@ -57,7 +57,7 @@ Worst case: 6 of 69 reads timed out at 30 s on the public RPC, and the slowest a
 | Verify checks the hash first | a malformed hash panics like v1 | `TestVerifyMalformedHashReturnsFalseWithoutPanic` (the run stops with the v1 panic) |
 | Ledger refuses a duplicate | one file is attested twice and counted twice in the score | `TestKnownLimits`, `TestSubmitRejectsBadInput` |
 | Ledger refuses a second revoke | a revoked entry is revoked again and counted twice | `TestRevokeGuards` |
-| Ledger checks the score range | a score above 10000 bps is stored | `TestSubmitRejectsBadInput` (the bad score is stored and the test stops at its next step) |
+| Ledger checks the score range | a score above 10000 bps is stored | `TestSubmitRejectsBadInput` |
 | Page checks the hash before asking | a bad hash reaches the chain and the RPC errors | `test_page_refuses_bad_input_before_any_network_call` |
 | Page cleans the task like the ledger | the page asks a different question than the CLI | `test_page_and_cli_send_the_same_query_and_agree`, `test_page_cleans_a_task_like_the_cli` |
 | Share link lowercases the hash | a pasted uppercase hash says NOT FOUND | `test_shared_uppercase_hash_still_verifies` |
@@ -83,12 +83,13 @@ One change per step, with what it changed.
 
 | Commit | Change | Before | After |
 | --- | --- | --- | --- |
-| `5816b25` | Run the browser page logic in Node against the CLI | page untested | page and CLI send the same query, 3 mutants caught |
+| `5816b25` | Run the browser page logic in Node against the CLI | page untested | page and CLI send the same query and agree |
 | `ea9024d` | Safe `Verify` read in the door | a malformed hash panics in v1 | the door returns false, pinned by a test |
-| `e68c7cd` | Share links on the verify page | the checker retypes agent and task | one link, and a wrong copy of the file says FILE DIFFERS |
+| `38cae83` | Share links on the verify page | the checker retypes agent and task | one link, and a wrong copy of the file says FILE DIFFERS |
 | `e68c7cd` | Keep an early drop's verdict | a wrong file dropped before the chain replied could show ON CHAIN | it stays FILE DIFFERS |
 | `91ee444` | Deploy the door and take the first seat | door written only | live, seated at height 1763322 |
 | `0de611c` | Docs must quote the door receipt | docs could drift from the receipt | a changed hash or height fails a test |
+| after `456b619` | A read limit on the page | a stalled RPC left the page on CHECKING | it shows an error after 20 s, pinned by a test |
 | dropped | A gnokey wrapper script for the door deploy | | dropped, because gnomcp already held the namespace key that signed v1 |
 
 ## Live deployment
@@ -111,7 +112,7 @@ cmp deployed.gno realm/aegis_attest.gno && echo identical
 
 | Organizer criterion | Evidence |
 |---|---|
-| Technical quality (40) | Realm [`realm/aegis_attest.gno`](realm/aegis_attest.gno), 6 realm tests plus 65 Python tests (see Tests), including a check that the browser page sends the same query as the CLI, deployed file identical to the repo file (command below), limits pinned by `TestKnownLimits` |
+| Technical quality (40) | Realm [`realm/aegis_attest.gno`](realm/aegis_attest.gno), 6 realm tests plus 66 Python tests (see Tests), including a check that the browser page sends the same query as the CLI, deployed file identical to the repo file (command below), limits pinned by `TestKnownLimits` |
 | User appeal (20) | A [browser verify page](docs/verify.html) that hashes your file locally and asks the live realm, the live ledger page at the realm link above, share links that let anyone check the same file against the chain, a keyless `aegis-attest verify --file` check, a prefilled Register Agent link built with `txlink` |
 | Creativity (20) | A public, revocable hash ledger with a running score for AI agent work. See How it works. A second realm, live on onyx-1, seats agents by reading this ledger across realms (`door/`, see Aegis Door) |
 | Docs and demo (20) | This README, [demo video](https://raw.githubusercontent.com/manderson240/aegis-attest-realm/main/docs/aegis_attest_demo.mp4), [architecture diagram](docs/architecture_diagram.png), [receipts](docs/live_onyx_receipts.json) |
@@ -250,7 +251,7 @@ git clone --depth 1 --branch v1.5.0 --filter=blob:none --sparse https://github.c
 git -C "$GNOSRC" sparse-checkout set gnovm/stdlibs gnovm/tests/stdlibs examples
 cd realm && GNOROOT="$GNOSRC" gno test -v .   # 6 realm tests, gno v1.5.0
 cd ../door && GNOROOT="$GNOSRC" gno test -v .  # 15 door tests, imports the realm above
-cd .. && uv run pytest -q                    # 65 Python tests
+cd .. && uv run pytest -q                    # 66 Python tests
 ```
 
 `scripts/gno_test.sh` runs both suites in one command. It uses `$GNOROOT` if you set it, otherwise it makes a sparse shallow clone of gno at v1.5.0 into a cache dir, and it installs `gno` v1.5.0 only if the one on your PATH is another version. The full output of a run on 2026-12-10 is in [docs/gno_test_transcript.txt](docs/gno_test_transcript.txt).

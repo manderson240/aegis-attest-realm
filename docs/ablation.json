@@ -1,5 +1,5 @@
 {
- "measured_at": "2026-12-10T18:31:10+00:00",
+ "measured_at": "2026-12-10T18:36:44+00:00",
  "rows": [
   {
    "check": "Admit needs a direct user call",
@@ -90,7 +90,7 @@
    "suite": "realm",
    "caught": true,
    "failing_tests": [
-    "TestSubmitRejectsBadInput (panic: aegis_attest: duplicate attestation for subject/task/digest)"
+    "TestSubmitRejectsBadInput"
    ]
   },
   {

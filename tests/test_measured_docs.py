@@ -16,7 +16,7 @@ def test_tagline_numbers_match_the_tamper_sweep(doc: str) -> None:
     assert f"answered true {t['original_answered_true']} of {t['original_reads']} times" in text
     assert f"{t['changed_answered_true']} of {t['changed_answered_false']} answered one byte changes" in text
     assert f"median keyless read of {t['read_ms_median']} ms" in text
-    assert f"{t['failed_reads']} of {t['original_reads'] + t['changed_reads']} reads timed out" in text
+    assert f"{t['failed_reads']} of {t['original_reads'] + t['changed_reads']} reads failed with no answer" in text
 
 
 def test_tamper_sweep_found_no_false_answer() -> None:

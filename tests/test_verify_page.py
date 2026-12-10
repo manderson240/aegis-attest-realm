@@ -35,7 +35,10 @@ HARNESS = r"""
 const fs = require("fs");
 const input = JSON.parse(fs.readFileSync(0, "utf8"));
 const seen = [];
-globalThis.fetch = async (url) => { seen.push(url); return { ok: true, json: async () => input.reply }; };
+globalThis.fetch = input.hang
+  ? (url, opts) => { seen.push(url); return new Promise((_, reject) => opts.signal.addEventListener("abort", () => reject(new Error("aborted")))); }
+  : async (url) => { seen.push(url); return { ok: true, json: async () => input.reply }; };
+if (input.timeoutMs) globalThis.AEGIS_TIMEOUT_MS = input.timeoutMs;
 require("vm").runInThisContext(fs.readFileSync(input.page, "utf8"), { filename: input.page });
 const V = globalThis.AegisVerify;
 (async () => {
@@ -59,6 +62,8 @@ def _page(
     tasks: list[str] | None = None,
     links: list | None = None,
     searches: list[str] | None = None,
+    hang: bool = False,
+    timeout_ms: int | None = None,
 ) -> dict:
     payload = {
         "page": str(ROOT / "docs" / "verify.js"),
@@ -68,6 +73,8 @@ def _page(
         "tasks": tasks or [],
         "links": links or [],
         "searches": searches or [],
+        "hang": hang,
+        "timeoutMs": timeout_ms,
     }
     run = subprocess.run(
         ["node", "-e", HARNESS],
@@ -168,3 +175,9 @@ def test_opening_a_share_link_sends_the_cli_query() -> None:
     page = _page(TRUE_REPLY, [[read["subject"], read["task"], read["digest"]]])["cases"][0]
     cli, cli_urls = _cli(TRUE_REPLY, task)
     assert page == {"ok": True, "urls": cli_urls}
+
+
+def test_a_stalled_rpc_ends_in_a_timeout_error_not_an_answer() -> None:
+    case = _page(TRUE_REPLY, [[SUBJECT, "t", DIGEST]], hang=True, timeout_ms=50)["cases"][0]
+    assert "ok" not in case
+    assert "timed out" in case["error"] and len(case["urls"]) == 1

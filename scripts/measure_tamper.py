@@ -26,6 +26,9 @@ ORIGINAL_READS = 5
 CHANGED_READS = 64
 
 
+FAILURE_CAUSES: list[str] = []
+
+
 def ask(digest: str) -> tuple[bool | None, float]:
     """True or False from the chain, or None when the read failed."""
     start = time.perf_counter()
@@ -35,7 +38,8 @@ def ask(digest: str) -> tuple[bool | None, float]:
             DEFAULT_REALM_PATH,
             DEFAULT_RPC,
         )
-    except Exception:  # noqa: BLE001 - a failed read is counted, not hidden
+    except Exception as exc:  # noqa: BLE001 - a failed read is counted, not hidden
+        FAILURE_CAUSES.append(type(exc).__name__)
         return None, (time.perf_counter() - start) * 1000
     return raw.startswith("(true "), (time.perf_counter() - start) * 1000
 
@@ -86,6 +90,9 @@ def main() -> int:
         else None,
         "read_ms_worst_answered": round(max(answered_ms)) if answered_ms else None,
         "read_ms_worst_including_failed": round(max(ms)),
+        "failed_read_causes": {
+            c: FAILURE_CAUSES.count(c) for c in sorted(set(FAILURE_CAUSES))
+        },
     }
     (ROOT / "docs" / "tamper_measure.json").write_text(json.dumps(out, indent=1) + "\n")
     print(json.dumps(out, indent=1))

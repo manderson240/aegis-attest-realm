@@ -65,11 +65,12 @@ func TestSubmitRejectsBadInput(cur realm, t *testing.T) {
 	uassert.AbortsContains(t, cur, "invalid hex char", func() {
 		SubmitAttestation(cross(cur), carol, "task-a", strings.Repeat("g", 64), 5000, "not hex")
 	})
+	// Each range case has its own task and digest, so a missing range check fails here and not at a later duplicate.
 	uassert.AbortsContains(t, cur, "out of 0..10000", func() {
-		SubmitAttestation(cross(cur), carol, "task-a", digest1, 10001, "too high")
+		SubmitAttestation(cross(cur), carol, "task-range-high", strings.Repeat("d", 64), 10001, "too high")
 	})
 	uassert.AbortsContains(t, cur, "out of 0..10000", func() {
-		SubmitAttestation(cross(cur), carol, "task-a", digest1, -1, "negative")
+		SubmitAttestation(cross(cur), carol, "task-range-low", strings.Repeat("e", 64), -1, "negative")
 	})
 	uassert.AbortsContains(t, cur, "summary must be non-empty", func() {
 		SubmitAttestation(cross(cur), carol, "task-a", digest1, 5000, "   ")
