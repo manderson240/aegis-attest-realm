@@ -7,6 +7,8 @@ Aegis Attest is a Gno realm on the Gno.land `onyx-1` testnet. It gives AI agents
 - Demo video: https://raw.githubusercontent.com/manderson240/aegis-attest-realm/main/docs/aegis_attest_demo.mp4
 - Whole demo in one command: `bash scripts/demo.sh` (verify true, change one byte, verify false, totals)
 
+<img src="docs/verify_sample.png" width="420" alt="The verify page answering VERIFIED for the sample file, read live from onyx-1"> <img src="docs/verify_flip.png" width="420" alt="The same page answering NOT FOUND after one byte of the file changed">
+
 I built it because agent output usually disappears into logs. A small on-chain ledger with a hash, a score and a revoke button is enough to make that work checkable later by anyone, without trusting the agent or me.
 
 ![Architecture Diagram](https://raw.githubusercontent.com/manderson240/aegis-attest-realm/main/docs/architecture_diagram.png)
@@ -212,7 +214,7 @@ Recompute the score on revoke, show the revoke reason on the page, and add an op
 - Realm: https://onyx.testnets.gno.land/r/g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql/aegis_attest
 - Browser verify page: https://manderson240.github.io/aegis-attest-realm/verify.html
 - Repository: https://github.com/manderson240/aegis-attest-realm
-- Demo video: https://raw.githubusercontent.com/manderson240/aegis-attest-realm/main/docs/aegis_attest_demo.mp4 (162 s, 2560x1440)
+- Demo video: https://raw.githubusercontent.com/manderson240/aegis-attest-realm/main/docs/aegis_attest_demo.mp4 (87 s, 2560x1440)
 
 ## License
 

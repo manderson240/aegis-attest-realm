@@ -32,7 +32,7 @@ Mike Anderson
 - GitHub: https://github.com/manderson240/aegis-attest-realm
 - Live realm on onyx-1: https://onyx.testnets.gno.land/r/g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql/aegis_attest
 - Verify a file in the browser: https://manderson240.github.io/aegis-attest-realm/verify.html
-- Demo video: https://raw.githubusercontent.com/manderson240/aegis-attest-realm/main/docs/aegis_attest_demo.mp4 (162 s, 2560x1440)
+- Demo video: https://raw.githubusercontent.com/manderson240/aegis-attest-realm/main/docs/aegis_attest_demo.mp4 (87 s, 2560x1440)
 
 ### Contact
 - Telegram: `manderson240`

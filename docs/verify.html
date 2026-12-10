@@ -108,7 +108,7 @@
     try {
       const r = await fetch(V.SAMPLE.file);
       if (!r.ok) throw new Error("HTTP " + r.status);
-      bytes = new Uint8Array(await r.arrayBuffer()); name = V.SAMPLE.file; check();
+      bytes = new Uint8Array(await r.arrayBuffer()); name = V.SAMPLE.file; await check();
     } catch (e) { show("no", "ERROR", "Could not load the sample next to this page (" + e.message + "). Drop docs/" + V.SAMPLE.file + " from the repo instead."); }
   };
 
@@ -118,6 +118,12 @@
     name = name.replace(/ \(one byte changed\)$/, "") + " (one byte changed)";
     check();
   };
+
+  // verify.html?sample=1 runs the sample at load, and &flip=1 then changes one byte. Links and the demo video use this.
+  const q = new URLSearchParams(location.search);
+  if (q.get("sample") === "1") {
+    $("sample").onclick().then(() => { if (q.get("flip") === "1") $("flip").onclick(); });
+  }
 
   (async () => {
     try {
