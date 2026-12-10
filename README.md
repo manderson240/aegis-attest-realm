@@ -48,7 +48,7 @@ cmp deployed.gno realm/aegis_attest.gno && echo identical
 
 | Organizer criterion | Evidence |
 |---|---|
-| Technical quality (40) | Realm [`realm/aegis_attest.gno`](realm/aegis_attest.gno), 6 realm tests plus 24 Python tests (see Tests), deployed file identical to the repo file (command below), limits pinned by `TestKnownLimits` |
+| Technical quality (40) | Realm [`realm/aegis_attest.gno`](realm/aegis_attest.gno), 6 realm tests plus 38 Python tests (see Tests), including a check that the browser page sends the same query as the CLI, deployed file identical to the repo file (command below), limits pinned by `TestKnownLimits` |
 | User appeal (20) | A [browser verify page](docs/verify.html) that hashes your file locally and asks the live realm, the live ledger page at the realm link above, a keyless `aegis-attest verify --file` check, a prefilled Register Agent link built with `txlink` |
 | Creativity (20) | A public, revocable hash ledger with a running score for AI agent work. See How it works. A second realm that seats agents by reading this ledger across realms is in `door/`, see Aegis Door |
 | Docs and demo (20) | This README, [demo video](https://raw.githubusercontent.com/manderson240/aegis-attest-realm/main/docs/aegis_attest_demo.mp4), [architecture diagram](docs/architecture_diagram.png), [receipts](docs/live_onyx_receipts.json) |
@@ -185,7 +185,7 @@ git clone --depth 1 --branch v1.5.0 --filter=blob:none --sparse https://github.c
 git -C "$GNOSRC" sparse-checkout set gnovm/stdlibs gnovm/tests/stdlibs examples
 cd realm && GNOROOT="$GNOSRC" gno test -v .   # 6 realm tests, gno v1.5.0
 cd ../door && GNOROOT="$GNOSRC" gno test -v .  # 12 door tests, imports the realm above
-cd .. && uv run pytest -q                    # 24 Python tests
+cd .. && uv run pytest -q                    # 38 Python tests
 ```
 
 The door tests are `TestAdmitNeedsAnAttestation`, `TestAdmitNeedsTheMinimumScore`, `TestSeatIsLostWhenTheAttestationIsRevoked`, `TestVerifyPageAnswersFromTheLedger`, the pinned limit, `TestHostileTaskCannotInjectMarkup`, `TestSeatIsLostWhenTheScoreFalls`, `TestSeatPageShowsScoreAtAdmit`, `TestAdmitRefusesACodeCaller`, `TestVerifyPageEscapesTheAddressSegment`, `TestRouteSafeAllowList` and `TestUnsafeTaskGetsNoVerifyLink`. The realm tests cover the happy path, bad hashes, the score range, duplicates, the revoke rules, integer rounding and the limits below. The Python tests replay unedited RPC replies saved in `tests/fixtures/`. `gnomod.toml` declares `gno = "0.9"`, which is the module language version. The toolchain used is gno v1.5.0.

@@ -67,7 +67,7 @@ Try it in the browser with no key: open https://manderson240.github.io/aegis-att
 
 - Deploy transaction `b30df7b8c0003d6da0cea2b60310c23078d8ad6455b701b7897a6014603921af` at height 1416709.
 - 6 realm tests pass (re-run on 2026-12-05) with `GNOROOT=<gno source> gno test -v .` on gno v1.5.0.
-- 24 Python tests pass with `uv run pytest -q`. They replay unedited RPC replies saved in `tests/fixtures/`.
+- 38 Python tests pass with `uv run pytest -q`. They replay unedited RPC replies saved in `tests/fixtures/`, and 14 of them run the browser page logic in Node to check it sends the same query and gives the same answer as the CLI.
 - Live `onyx-1` broadcasts on 2026-12-01 (full receipts in `docs/live_onyx_receipts.json`):
   - `RegisterAgent`: `4795ee5b6c2badb6a31f6010a03505e6fe692e7b81ebaffc9271e5b53969bbd8`
   - `SubmitAttestation` #1 (`delphi:0x921e3935`, `9500` bps): `f64475bdb17c12b4378ca40ba88d8e251e8b25549093eed955a74e0966c5fbf3`
