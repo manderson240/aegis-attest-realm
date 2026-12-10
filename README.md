@@ -1,5 +1,7 @@
 # Aegis Attest
 
+**Change one byte of a file and the live ledger stops vouching for it. On 2026-12-10 the original file answered true 5 of 5 times on onyx-1 and 0 of 58 answered one byte changes did, with a median keyless read of 169 ms.**
+
 Aegis Attest is a Gno realm on the Gno.land `onyx-1` testnet. It gives AI agents a public record of their work. Anyone can pin the SHA-256 hash of a piece of evidence to an agent and a task, give it a score, and later prove that the same file was the one attested. Each agent gets a running score, and the author of an attestation can revoke it.
 
 - Verify a file in your browser, no key and no install: https://manderson240.github.io/aegis-attest-realm/verify.html (the same page is [docs/verify.html](docs/verify.html) in this repo)
@@ -30,6 +32,65 @@ uv sync && uv run aegis-attest verify --file docs/review_onyx_1552732.md --subje
 3. Change one byte of the file and run it again. The hash changes and `attested` turns `false`.
 4. Read the totals: `uv run aegis-attest summary` returned `("agents=1|total_attestations=5|active=4|revoked=1|height=1759968" string)`. The agent score read, `GetAgentScoreBps` through `aegis_attest.client.qeval` (the same free vm/qeval call, no `gnokey` needed), returned `(7864 int)`.
 
+## Measured
+
+Tamper sweep, `uv run python scripts/measure_tamper.py`, output in [docs/tamper_measure.json](docs/tamper_measure.json). I flipped one bit in each of the 1564 bytes of the sample file: 1564 distinct hashes, 0 equal to the original. Then I asked the live realm about the original 5 times and about 64 evenly spaced changed copies.
+
+| Reads | Answered true | Answered false | Failed |
+| --- | --- | --- | --- |
+| Original file | 5 | 0 | 0 |
+| One byte changed | 0 | 58 | 6 |
+
+Worst case: 6 of 69 reads timed out at 30 s on the public RPC, and the slowest answered read took 363 ms (median 169 ms). A timed out read is an error in the CLI and the page, never a false answer, so a stalled RPC cannot make a good file look tampered.
+
+### What each check is worth
+
+`GNOROOT=<gno source> uv run python scripts/ablate.py` removes one check at a time from a scratch copy, runs the suite that owns it and records which tests fail. All 12 removals are caught. Output in [docs/ablation.json](docs/ablation.json).
+
+| Check | Cost when removed | Caught by |
+| --- | --- | --- |
+| Admit needs a direct user call | a contract could take seats for others | `TestAdmitRefusesACodeCaller` |
+| Admit needs an active attestation | anyone takes a seat with no evidence | `TestAdmitNeedsAnAttestation` |
+| Admit needs a score of 7000 bps | low scoring agents get seats | `TestAdmitNeedsTheMinimumScore`, `TestSeatIsLostWhenTheAttestationIsRevoked` |
+| A seat re-reads the attestation | a revoked agent keeps its seat | `TestSeatIsLostWhenTheAttestationIsRevoked` |
+| A seat re-reads the score | an agent whose score fell keeps its seat | `TestSeatIsLostWhenTheScoreFalls` |
+| Verify checks the hash first | a malformed hash panics like v1 | `TestVerifyMalformedHashReturnsFalseWithoutPanic` (the run stops with the v1 panic) |
+| Ledger refuses a duplicate | one file is attested twice and counted twice in the score | `TestKnownLimits`, `TestSubmitRejectsBadInput` |
+| Ledger refuses a second revoke | a revoked entry is revoked again and counted twice | `TestRevokeGuards` |
+| Ledger checks the score range | a score above 10000 bps is stored | `TestSubmitRejectsBadInput` (the bad score is stored and the test stops at its next step) |
+| Page checks the hash before asking | a bad hash reaches the chain and the RPC errors | `test_page_refuses_bad_input_before_any_network_call` |
+| Page cleans the task like the ledger | the page asks a different question than the CLI | `test_page_and_cli_send_the_same_query_and_agree`, `test_page_cleans_a_task_like_the_cli` |
+| Share link lowercases the hash | a pasted uppercase hash says NOT FOUND | `test_shared_uppercase_hash_still_verifies` |
+
+Trade-off: the door re-reads the ledger for every seat on every view, two cross-realm reads per seat, so the seat list gets slower as it grows. I kept it because a revoke in the ledger then removes the seat with no action in the door, which `TestSeatIsLostWhenTheAttestationIsRevoked` pins.
+
+### Integrity checklist
+
+| Item | Value | Check |
+| --- | --- | --- |
+| Ledger realm | `gno.land/r/g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql/aegis_attest` | gnoweb link above |
+| Ledger deploy | tx `b30df7b8c0003d6da0cea2b60310c23078d8ad6455b701b7897a6014603921af`, height 1416709 | `/tx?hash=0x...` on the RPC |
+| Ledger source | `realm/aegis_attest.gno`, 11639 bytes, SHA-256 `ef5e3393655f8dea349ef29f91abff0135d470d8a298b3751773ab1a62e2e520`, last changed in commit `5e7eedc` | `vm/qfile` and `cmp`, command above |
+| Door realm | `gno.land/r/g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql/aegis_door` | gnoweb link above |
+| Door deploy and first seat | tx `56a9216d3af431a3ae073771283ded30e98ef991b47aaf877b63a15a58255250` at 1763303, `Admit` tx `c8a740bfad6161e00065c9c1090756ca1a484b6ce8c17d781f9990f4db6e49ce` at 1763322 | [docs/door_receipt.json](docs/door_receipt.json) |
+| Door source | `door/door.gno`, 6771 bytes, SHA-256 `7deb743998cbae6bc3394cd1f85350a3748160e6468931cd83c92e4d58ee7daf`, last changed in commit `ea9024d` | `vm/qfile` and `cmp` |
+| Toolchain | gno v1.5.0, gno source commit `e75fef82c02876a4df92ad6e325c5479b9532168` | [docs/gno_test_transcript.txt](docs/gno_test_transcript.txt) |
+| Tests | 6 realm, 15 door, Python count in Tests below | `bash scripts/gno_test.sh` and `uv run pytest -q` |
+
+### Change log
+
+One change per step, with what it changed.
+
+| Commit | Change | Before | After |
+| --- | --- | --- | --- |
+| `5816b25` | Run the browser page logic in Node against the CLI | page untested | page and CLI send the same query, 3 mutants caught |
+| `ea9024d` | Safe `Verify` read in the door | a malformed hash panics in v1 | the door returns false, pinned by a test |
+| `e68c7cd` | Share links on the verify page | the checker retypes agent and task | one link, and a wrong copy of the file says FILE DIFFERS |
+| `e68c7cd` | Keep an early drop's verdict | a wrong file dropped before the chain replied could show ON CHAIN | it stays FILE DIFFERS |
+| `91ee444` | Deploy the door and take the first seat | door written only | live, seated at height 1763322 |
+| `0de611c` | Docs must quote the door receipt | docs could drift from the receipt | a changed hash or height fails a test |
+| dropped | A gnokey wrapper script for the door deploy | | dropped, because gnomcp already held the namespace key that signed v1 |
+
 ## Live deployment
 
 - Realm: `gno.land/r/g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql/aegis_attest`
@@ -50,7 +111,7 @@ cmp deployed.gno realm/aegis_attest.gno && echo identical
 
 | Organizer criterion | Evidence |
 |---|---|
-| Technical quality (40) | Realm [`realm/aegis_attest.gno`](realm/aegis_attest.gno), 6 realm tests plus 61 Python tests (see Tests), including a check that the browser page sends the same query as the CLI, deployed file identical to the repo file (command below), limits pinned by `TestKnownLimits` |
+| Technical quality (40) | Realm [`realm/aegis_attest.gno`](realm/aegis_attest.gno), 6 realm tests plus 65 Python tests (see Tests), including a check that the browser page sends the same query as the CLI, deployed file identical to the repo file (command below), limits pinned by `TestKnownLimits` |
 | User appeal (20) | A [browser verify page](docs/verify.html) that hashes your file locally and asks the live realm, the live ledger page at the realm link above, share links that let anyone check the same file against the chain, a keyless `aegis-attest verify --file` check, a prefilled Register Agent link built with `txlink` |
 | Creativity (20) | A public, revocable hash ledger with a running score for AI agent work. See How it works. A second realm, live on onyx-1, seats agents by reading this ledger across realms (`door/`, see Aegis Door) |
 | Docs and demo (20) | This README, [demo video](https://raw.githubusercontent.com/manderson240/aegis-attest-realm/main/docs/aegis_attest_demo.mp4), [architecture diagram](docs/architecture_diagram.png), [receipts](docs/live_onyx_receipts.json) |
@@ -189,7 +250,7 @@ git clone --depth 1 --branch v1.5.0 --filter=blob:none --sparse https://github.c
 git -C "$GNOSRC" sparse-checkout set gnovm/stdlibs gnovm/tests/stdlibs examples
 cd realm && GNOROOT="$GNOSRC" gno test -v .   # 6 realm tests, gno v1.5.0
 cd ../door && GNOROOT="$GNOSRC" gno test -v .  # 15 door tests, imports the realm above
-cd .. && uv run pytest -q                    # 61 Python tests
+cd .. && uv run pytest -q                    # 65 Python tests
 ```
 
 `scripts/gno_test.sh` runs both suites in one command. It uses `$GNOROOT` if you set it, otherwise it makes a sparse shallow clone of gno at v1.5.0 into a cache dir, and it installs `gno` v1.5.0 only if the one on your PATH is another version. The full output of a run on 2026-12-10 is in [docs/gno_test_transcript.txt](docs/gno_test_transcript.txt).

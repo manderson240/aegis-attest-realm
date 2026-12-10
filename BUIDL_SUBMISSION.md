@@ -42,6 +42,8 @@ Mike Anderson
 
 ## Description
 
+**Change one byte of a file and the live ledger stops vouching for it. On 2026-12-10 the original file answered true 5 of 5 times on onyx-1 and 0 of 58 answered one byte changes did, with a median keyless read of 169 ms.** Worst case: 6 of 69 reads timed out at 30 s on the public RPC, which shows as an error, never as a false answer. Removing any of 12 checks in the ledger, the door or the page makes a named test fail. The README has the table, an integrity checklist with every tx hash and file hash, and a change log.
+
 ### Why I built this
 
 AI agents are starting to do real work, but once a task is done there is rarely a shared record of what the agent produced or how good it was. I wanted a small public ledger where that evidence can be pinned down and checked later by anyone, without trusting the agent or me.
@@ -69,7 +71,7 @@ Try it in the browser with no key: open https://manderson240.github.io/aegis-att
 
 - Deploy transaction `b30df7b8c0003d6da0cea2b60310c23078d8ad6455b701b7897a6014603921af` at height 1416709.
 - 6 realm tests pass (re-run on 2026-12-05) with `GNOROOT=<gno source> gno test -v .` on gno v1.5.0.
-- 61 Python tests pass with `uv run pytest -q`. They replay unedited RPC replies saved in `tests/fixtures/`, and 27 of them run the browser page logic in Node to check it sends the same query and gives the same answer as the CLI, and that a share link carries the exact agent, task and hash.
+- 65 Python tests pass with `uv run pytest -q`. They replay unedited RPC replies saved in `tests/fixtures/`, and 27 of them run the browser page logic in Node to check it sends the same query and gives the same answer as the CLI, and that a share link carries the exact agent, task and hash.
 - Live `onyx-1` broadcasts on 2026-12-01 (full receipts in `docs/live_onyx_receipts.json`):
   - `RegisterAgent`: `4795ee5b6c2badb6a31f6010a03505e6fe692e7b81ebaffc9271e5b53969bbd8`
   - `SubmitAttestation` #1 (`delphi:0x921e3935`, `9500` bps): `f64475bdb17c12b4378ca40ba88d8e251e8b25549093eed955a74e0966c5fbf3`

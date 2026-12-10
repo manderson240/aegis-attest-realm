@@ -1,0 +1,128 @@
+{
+ "measured_at": "2026-12-10T18:31:10+00:00",
+ "rows": [
+  {
+   "check": "Admit needs a direct user call",
+   "cost_when_removed": "a contract could take seats for others",
+   "file": "door/door.gno",
+   "suite": "door",
+   "caught": true,
+   "failing_tests": [
+    "TestAdmitRefusesACodeCaller"
+   ]
+  },
+  {
+   "check": "Admit needs an active attestation",
+   "cost_when_removed": "anyone takes a seat with no evidence",
+   "file": "door/door.gno",
+   "suite": "door",
+   "caught": true,
+   "failing_tests": [
+    "TestAdmitNeedsAnAttestation"
+   ]
+  },
+  {
+   "check": "Admit needs a score of 7000 bps",
+   "cost_when_removed": "low scoring agents get seats",
+   "file": "door/door.gno",
+   "suite": "door",
+   "caught": true,
+   "failing_tests": [
+    "TestAdmitNeedsTheMinimumScore",
+    "TestSeatIsLostWhenTheAttestationIsRevoked"
+   ]
+  },
+  {
+   "check": "A seat re-reads the attestation",
+   "cost_when_removed": "a revoked agent keeps its seat",
+   "file": "door/door.gno",
+   "suite": "door",
+   "caught": true,
+   "failing_tests": [
+    "TestSeatIsLostWhenTheAttestationIsRevoked"
+   ]
+  },
+  {
+   "check": "A seat re-reads the score",
+   "cost_when_removed": "an agent whose score fell keeps its seat",
+   "file": "door/door.gno",
+   "suite": "door",
+   "caught": true,
+   "failing_tests": [
+    "TestSeatIsLostWhenTheScoreFalls"
+   ]
+  },
+  {
+   "check": "Verify checks the hash first",
+   "cost_when_removed": "a malformed hash panics like v1",
+   "file": "door/door.gno",
+   "suite": "door",
+   "caught": true,
+   "failing_tests": [
+    "TestVerifyMalformedHashReturnsFalseWithoutPanic (panic: aegis_attest: evidenceSHA256 must be 64 hex chars)"
+   ]
+  },
+  {
+   "check": "Ledger refuses a duplicate",
+   "cost_when_removed": "one file is attested twice and counted twice in the score",
+   "file": "realm/aegis_attest.gno",
+   "suite": "realm",
+   "caught": true,
+   "failing_tests": [
+    "TestKnownLimits",
+    "TestSubmitRejectsBadInput"
+   ]
+  },
+  {
+   "check": "Ledger refuses a second revoke",
+   "cost_when_removed": "a revoked entry is revoked again and counted twice",
+   "file": "realm/aegis_attest.gno",
+   "suite": "realm",
+   "caught": true,
+   "failing_tests": [
+    "TestRevokeGuards"
+   ]
+  },
+  {
+   "check": "Ledger checks the score range",
+   "cost_when_removed": "a score above 10000 bps is stored",
+   "file": "realm/aegis_attest.gno",
+   "suite": "realm",
+   "caught": true,
+   "failing_tests": [
+    "TestSubmitRejectsBadInput (panic: aegis_attest: duplicate attestation for subject/task/digest)"
+   ]
+  },
+  {
+   "check": "Page checks the hash before asking",
+   "cost_when_removed": "a bad hash reaches the chain and the RPC errors",
+   "file": "docs/verify.js",
+   "suite": "py",
+   "caught": true,
+   "failing_tests": [
+    "test_page_refuses_bad_input_before_any_network_call"
+   ]
+  },
+  {
+   "check": "Page cleans the task like the ledger",
+   "cost_when_removed": "the page asks a different question than the CLI",
+   "file": "docs/verify.js",
+   "suite": "py",
+   "caught": true,
+   "failing_tests": [
+    "test_page_and_cli_send_the_same_query_and_agree",
+    "test_page_cleans_a_task_like_the_cli"
+   ]
+  },
+  {
+   "check": "Share link lowercases the hash",
+   "cost_when_removed": "a pasted uppercase hash says NOT FOUND",
+   "file": "docs/verify.js",
+   "suite": "py",
+   "caught": true,
+   "failing_tests": [
+    "test_shared_uppercase_hash_still_verifies"
+   ]
+  }
+ ]
+}
