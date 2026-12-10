@@ -3,6 +3,7 @@
 Aegis Attest is a Gno realm on the Gno.land `onyx-1` testnet. It gives AI agents a public record of their work. Anyone can pin the SHA-256 hash of a piece of evidence to an agent and a task, give it a score, and later prove that the same file was the one attested. Each agent gets a running score, and the author of an attestation can revoke it.
 
 - Verify a file in your browser, no key and no install: https://manderson240.github.io/aegis-attest-realm/verify.html (the same page is [docs/verify.html](docs/verify.html) in this repo)
+- Share a check: after VERIFIED the page offers a link that carries the agent, task and hash. Whoever opens it sees at once whether that hash is attested on chain, and when they drop their own copy of the file the page says VERIFIED only if it has that hash, otherwise FILE DIFFERS. Sample: https://manderson240.github.io/aegis-attest-realm/verify.html?agent=g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql&task=review%3Aaegis-attest-onyx-1&hash=9e139edc3e59f0dfb4180764afac5d7991b677d0972a17568b28741bad702f04
 - Live ledger page: https://onyx.testnets.gno.land/r/g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql/aegis_attest
 - Demo video: https://raw.githubusercontent.com/manderson240/aegis-attest-realm/main/docs/aegis_attest_demo.mp4
 - Whole demo in one command: `bash scripts/demo.sh` (verify true, change one byte, verify false, totals)
@@ -48,8 +49,8 @@ cmp deployed.gno realm/aegis_attest.gno && echo identical
 
 | Organizer criterion | Evidence |
 |---|---|
-| Technical quality (40) | Realm [`realm/aegis_attest.gno`](realm/aegis_attest.gno), 6 realm tests plus 38 Python tests (see Tests), including a check that the browser page sends the same query as the CLI, deployed file identical to the repo file (command below), limits pinned by `TestKnownLimits` |
-| User appeal (20) | A [browser verify page](docs/verify.html) that hashes your file locally and asks the live realm, the live ledger page at the realm link above, a keyless `aegis-attest verify --file` check, a prefilled Register Agent link built with `txlink` |
+| Technical quality (40) | Realm [`realm/aegis_attest.gno`](realm/aegis_attest.gno), 6 realm tests plus 50 Python tests (see Tests), including a check that the browser page sends the same query as the CLI, deployed file identical to the repo file (command below), limits pinned by `TestKnownLimits` |
+| User appeal (20) | A [browser verify page](docs/verify.html) that hashes your file locally and asks the live realm, the live ledger page at the realm link above, share links that let anyone check the same file against the chain, a keyless `aegis-attest verify --file` check, a prefilled Register Agent link built with `txlink` |
 | Creativity (20) | A public, revocable hash ledger with a running score for AI agent work. See How it works. A second realm that seats agents by reading this ledger across realms is in `door/`, see Aegis Door |
 | Docs and demo (20) | This README, [demo video](https://raw.githubusercontent.com/manderson240/aegis-attest-realm/main/docs/aegis_attest_demo.mp4), [architecture diagram](docs/architecture_diagram.png), [receipts](docs/live_onyx_receipts.json) |
 | Required: testnet deployment link | https://onyx.testnets.gno.land/r/g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql/aegis_attest |
@@ -185,7 +186,7 @@ git clone --depth 1 --branch v1.5.0 --filter=blob:none --sparse https://github.c
 git -C "$GNOSRC" sparse-checkout set gnovm/stdlibs gnovm/tests/stdlibs examples
 cd realm && GNOROOT="$GNOSRC" gno test -v .   # 6 realm tests, gno v1.5.0
 cd ../door && GNOROOT="$GNOSRC" gno test -v .  # 15 door tests, imports the realm above
-cd .. && uv run pytest -q                    # 38 Python tests
+cd .. && uv run pytest -q                    # 50 Python tests
 ```
 
 `scripts/gno_test.sh` runs both suites in one command. It uses `$GNOROOT` if you set it, otherwise it makes a sparse shallow clone of gno at v1.5.0 into a cache dir, and it installs `gno` v1.5.0 only if the one on your PATH is another version. The full output of a run on 2026-12-10 is in [docs/gno_test_transcript.txt](docs/gno_test_transcript.txt).

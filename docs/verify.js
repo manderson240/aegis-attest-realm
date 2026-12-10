@@ -56,5 +56,18 @@
     return m ? Number(m[1]) : null;
   }
 
-  root.AegisVerify = { RPC, REALM, SAMPLE, sha256Hex, cleanTask, verify, summary, score };
+  // A share link carries the agent, task and hash, so the person checking needs only their copy of the file.
+  function shareLink(base, subject, task, digest) {
+    return base + "?" + new URLSearchParams({ agent: subject, task: task, hash: digest }).toString();
+  }
+
+  // Null unless all three are present, so ?sample=1 links keep their meaning.
+  function readShare(search) {
+    const q = new URLSearchParams(search);
+    const subject = q.get("agent"), task = q.get("task"), digest = q.get("hash");
+    if (!subject || !task || !digest) return null;
+    return { subject: subject.trim(), task: task, digest: digest.trim().toLowerCase() };
+  }
+
+  root.AegisVerify = { RPC, REALM, SAMPLE, sha256Hex, cleanTask, verify, summary, score, shareLink, readShare };
 })(globalThis);

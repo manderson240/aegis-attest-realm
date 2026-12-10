@@ -55,6 +55,10 @@
     <div id="hash" class="mono"></div>
     <div id="verdict" class="verdict"></div>
     <div id="why" class="sub" style="margin:0"></div>
+    <div id="share" class="row" hidden>
+      <input type="text" id="share-url" class="mono" readonly>
+      <button id="copy">Copy share link</button>
+    </div>
   </div>
 
   <div class="card">
@@ -74,11 +78,16 @@
 <script src="verify.js"></script>
 <script>
   const V = AegisVerify, $ = (id) => document.getElementById(id);
-  let bytes = null, name = "";
+  let bytes = null, name = "", expected = null;
   $("subject").value = V.SAMPLE.subject;
   $("task").value = V.SAMPLE.task;
 
-  function show(cls, text, why) { $("verdict").className = "verdict " + cls; $("verdict").textContent = text; $("why").textContent = why || ""; }
+  function show(cls, text, why) { $("verdict").className = "verdict " + cls; $("verdict").textContent = text; $("why").textContent = why || ""; $("share").hidden = true; }
+
+  function offerShare(h) {
+    $("share-url").value = V.shareLink(location.origin + location.pathname, $("subject").value.trim(), $("task").value, h);
+    $("share").hidden = false;
+  }
 
   async function check() {
     if (!bytes) return;
@@ -87,8 +96,13 @@
     try {
       const h = await V.sha256Hex(bytes);
       $("hash").textContent = "sha256 " + h;
+      if (expected && h !== expected) {
+        show("no", "FILE DIFFERS", "This file does not have the hash in the link you opened (" + expected + "). It is not the attested file.");
+        $("flip").disabled = false;
+        return;
+      }
       const ok = await V.verify($("subject").value, $("task").value, h);
-      if (ok) show("yes", "VERIFIED", "An active attestation holds this hash for this agent and task.");
+      if (ok) { show("yes", "VERIFIED", "An active attestation holds this hash for this agent and task."); offerShare(h); }
       else show("no", "NOT FOUND", "No active attestation holds this hash for this agent and task. A changed byte, another task or a revoked record all give this answer.");
     } catch (e) { show("no", "ERROR", e.message); }
     $("flip").disabled = false;
@@ -102,8 +116,14 @@
   $("drop").ondragleave = () => $("drop").classList.remove("over");
   $("drop").ondrop = (e) => { e.preventDefault(); $("drop").classList.remove("over"); e.dataTransfer.files[0] && load(e.dataTransfer.files[0]); };
   $("subject").onchange = $("task").onchange = check;
+  $("copy").onclick = async () => {
+    $("share-url").select();
+    try { await navigator.clipboard.writeText($("share-url").value); $("copy").textContent = "Copied"; }
+    catch (e) { $("copy").textContent = "Select and copy"; }
+  };
 
   $("sample").onclick = async () => {
+    expected = null;
     $("subject").value = V.SAMPLE.subject; $("task").value = V.SAMPLE.task;
     try {
       const r = await fetch(V.SAMPLE.file);
@@ -120,8 +140,21 @@
   };
 
   // verify.html?sample=1 runs the sample at load, and &flip=1 then changes one byte. Links and the demo video use this.
+  // verify.html?agent=...&task=...&hash=... checks the shared hash at once, then a dropped file must match it.
+  const shared = V.readShare(location.search);
+  if (shared) {
+    expected = shared.digest;
+    $("subject").value = shared.subject; $("task").value = shared.task;
+    $("fname").textContent = "Shared link. Drop your copy of the file to confirm it is the same bytes.";
+    $("hash").textContent = "sha256 " + expected;
+    show("wait", "CHECKING", "");
+    V.verify(shared.subject, shared.task, expected).then((ok) => {
+      if (ok) { show("yes", "ON CHAIN", "An active attestation holds the hash in this link. Drop your copy of the file to check it has this hash."); offerShare(expected); }
+      else show("no", "NOT FOUND", "No active attestation holds the hash in this link. It may be revoked, or the link was changed.");
+    }).catch((e) => show("no", "ERROR", e.message));
+  }
   const q = new URLSearchParams(location.search);
-  if (q.get("sample") === "1") {
+  if (!shared && q.get("sample") === "1") {
     $("sample").onclick().then(() => { if (q.get("flip") === "1") $("flip").onclick(); });
   }
 
@@ -130,7 +163,7 @@
       const s = Object.fromEntries((await V.summary()).split("|").map((kv) => kv.split("=")));
       $("s-total").textContent = s.total_attestations; $("s-active").textContent = s.active;
       $("s-revoked").textContent = s.revoked; $("s-height").textContent = s.height;
-      const sc = await V.score(V.SAMPLE.subject); $("s-score").textContent = sc === null ? "?" : sc;
+      const sc = await V.score(shared ? shared.subject : V.SAMPLE.subject); $("s-score").textContent = sc === null ? "?" : sc;
     } catch (e) { $("s-height").textContent = "unknown (" + e.message + ")"; }
   })();
 </script>

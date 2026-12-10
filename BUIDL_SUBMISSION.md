@@ -32,6 +32,7 @@ Mike Anderson
 - GitHub: https://github.com/manderson240/aegis-attest-realm
 - Live realm on onyx-1: https://onyx.testnets.gno.land/r/g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql/aegis_attest
 - Verify a file in the browser: https://manderson240.github.io/aegis-attest-realm/verify.html
+- A shared check of the sample file: https://manderson240.github.io/aegis-attest-realm/verify.html?agent=g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql&task=review%3Aaegis-attest-onyx-1&hash=9e139edc3e59f0dfb4180764afac5d7991b677d0972a17568b28741bad702f04
 - Demo video: https://raw.githubusercontent.com/manderson240/aegis-attest-realm/main/docs/aegis_attest_demo.mp4 (88 s, 2560x1440)
 
 ### Contact
@@ -50,7 +51,7 @@ Aegis Attest is a realm on the Gno.land onyx-1 testnet at `gno.land/r/g185lernv9
 
 The realm checks that the hash is 64 hex characters and refuses a second attestation for the same agent, task and hash. The first attestation sets an agent's score, and each later one moves it 30 percent of the way toward the new value. Only the author of an attestation can revoke it. Revoked entries stay on the page marked REVOKED.
 
-Try it in the browser with no key: open https://manderson240.github.io/aegis-attest-realm/verify.html, press Try the sample file and the page says VERIFIED. Press Change one byte and it says NOT FOUND. The page hashes the file locally and sends only the hash to the public RPC. From a clone the same check is `uv run aegis-attest verify --file docs/review_onyx_1552732.md --subject g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql --task review:aegis-attest-onyx-1`, which returned `attested: true` on 2026-12-06 against the live realm. Changing one byte of the file turns it `false`. Reading costs nothing. The gnoweb page shows totals, agents and recent attestations. `VerifyEvidenceHash` answers whether a hash was attested for an agent and task. The Python command `aegis-attest verify --file report.pdf --subject <g1 address> --task task-42` hashes the file, checks the input, and asks the live realm over plain RPC, with no key.
+Try it in the browser with no key: open https://manderson240.github.io/aegis-attest-realm/verify.html, press Try the sample file and the page says VERIFIED. Press Change one byte and it says NOT FOUND. After VERIFIED the page offers a share link with the agent, task and hash, so the person I send a file to can open the link, see the hash is on chain, and drop their copy to confirm it is the same file, or see FILE DIFFERS. The page hashes the file locally and sends only the hash to the public RPC. From a clone the same check is `uv run aegis-attest verify --file docs/review_onyx_1552732.md --subject g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql --task review:aegis-attest-onyx-1`, which returned `attested: true` on 2026-12-06 against the live realm. Changing one byte of the file turns it `false`. Reading costs nothing. The gnoweb page shows totals, agents and recent attestations. `VerifyEvidenceHash` answers whether a hash was attested for an agent and task. The Python command `aegis-attest verify --file report.pdf --subject <g1 address> --task task-42` hashes the file, checks the input, and asks the live realm over plain RPC, with no key.
 
 ### Verification
 
@@ -67,7 +68,7 @@ Try it in the browser with no key: open https://manderson240.github.io/aegis-att
 
 - Deploy transaction `b30df7b8c0003d6da0cea2b60310c23078d8ad6455b701b7897a6014603921af` at height 1416709.
 - 6 realm tests pass (re-run on 2026-12-05) with `GNOROOT=<gno source> gno test -v .` on gno v1.5.0.
-- 38 Python tests pass with `uv run pytest -q`. They replay unedited RPC replies saved in `tests/fixtures/`, and 14 of them run the browser page logic in Node to check it sends the same query and gives the same answer as the CLI.
+- 50 Python tests pass with `uv run pytest -q`. They replay unedited RPC replies saved in `tests/fixtures/`, and 26 of them run the browser page logic in Node to check it sends the same query and gives the same answer as the CLI, and that a share link carries the exact agent, task and hash.
 - Live `onyx-1` broadcasts on 2026-12-01 (full receipts in `docs/live_onyx_receipts.json`):
   - `RegisterAgent`: `4795ee5b6c2badb6a31f6010a03505e6fe692e7b81ebaffc9271e5b53969bbd8`
   - `SubmitAttestation` #1 (`delphi:0x921e3935`, `9500` bps): `f64475bdb17c12b4378ca40ba88d8e251e8b25549093eed955a74e0966c5fbf3`

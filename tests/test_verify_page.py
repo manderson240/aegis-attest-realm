@@ -40,6 +40,8 @@ require("vm").runInThisContext(fs.readFileSync(input.page, "utf8"), { filename: 
 const V = globalThis.AegisVerify;
 (async () => {
   const out = { cases: [], clean: input.tasks.map(V.cleanTask) };
+  out.links = (input.links || []).map((a) => V.shareLink(...a));
+  out.reads = (input.searches || []).map((q) => V.readShare(q));
   out.sha = await V.sha256Hex(fs.readFileSync(input.sample));
   for (const [s, t, d] of input.cases) {
     seen.length = 0;
@@ -51,13 +53,21 @@ const V = globalThis.AegisVerify;
 """
 
 
-def _page(reply: dict, cases: list, tasks: list[str] | None = None) -> dict:
+def _page(
+    reply: dict,
+    cases: list,
+    tasks: list[str] | None = None,
+    links: list | None = None,
+    searches: list[str] | None = None,
+) -> dict:
     payload = {
         "page": str(ROOT / "docs" / "verify.js"),
         "sample": str(SAMPLE),
         "reply": reply,
         "cases": cases,
         "tasks": tasks or [],
+        "links": links or [],
+        "searches": searches or [],
     }
     run = subprocess.run(
         ["node", "-e", HARNESS],
@@ -120,3 +130,41 @@ def test_page_and_cli_both_fail_on_a_chain_error() -> None:
         _cli(reply, "t")
     case = _page(reply, [[SUBJECT, "t", "a" * 64]])["cases"][0]
     assert case["error"].startswith("qeval failed") and len(case["urls"]) == 1
+
+
+PAGE_URL = "https://manderson240.github.io/aegis-attest-realm/verify.html"
+DIGEST = hashlib.sha256(SAMPLE.read_bytes()).hexdigest()
+
+
+@pytest.mark.parametrize(
+    "task", ["review:aegis-attest-onyx-1", "a b&c=d?e#f", "delphi:0x921e3935", "t\u00e9che", " padded "]
+)
+def test_share_link_round_trips_the_exact_task(task: str) -> None:
+    link = _page(FALSE_REPLY, [], links=[[PAGE_URL, SUBJECT, task, DIGEST]])["links"][0]
+    assert link.startswith(PAGE_URL + "?")
+    search = "?" + link.split("?", 1)[1]
+    read = _page(FALSE_REPLY, [], searches=[search])["reads"][0]
+    assert read == {"subject": SUBJECT, "task": task, "digest": DIGEST}
+
+
+@pytest.mark.parametrize(
+    "search",
+    ["", "?sample=1", "?sample=1&flip=1", f"?agent={SUBJECT}&task=t", f"?task=t&hash={DIGEST}"],
+)
+def test_share_reader_ignores_links_that_are_not_complete_shares(search: str) -> None:
+    assert _page(FALSE_REPLY, [], searches=[search])["reads"] == [None]
+
+
+def test_shared_uppercase_hash_still_verifies() -> None:
+    read = _page(FALSE_REPLY, [], searches=[f"?agent={SUBJECT}&task=t&hash={DIGEST.upper()}"])["reads"][0]
+    assert read["digest"] == DIGEST
+    assert _page(TRUE_REPLY, [[read["subject"], read["task"], read["digest"]]])["cases"][0]["ok"] is True
+
+
+def test_opening_a_share_link_sends_the_cli_query() -> None:
+    task = "review:aegis-attest-onyx-1"
+    link = _page(TRUE_REPLY, [], links=[[PAGE_URL, SUBJECT, task, DIGEST]])["links"][0]
+    read = _page(TRUE_REPLY, [], searches=["?" + link.split("?", 1)[1]])["reads"][0]
+    page = _page(TRUE_REPLY, [[read["subject"], read["task"], read["digest"]]])["cases"][0]
+    cli, cli_urls = _cli(TRUE_REPLY, task)
+    assert page == {"ok": True, "urls": cli_urls}
