@@ -18,7 +18,9 @@
   label { display:block; color:var(--muted); font-size:13px; margin:12px 0 4px; }
   input[type=text] { width:100%; background:var(--card); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:10px; font:14px monospace; }
   .drop { border:2px dashed var(--border); border-radius:12px; padding:28px; text-align:center; cursor:pointer; color:var(--muted); }
-  .drop.over, .drop:focus { border-color:var(--sky); color:var(--sky); outline:none; }
+  .drop.over, .drop:focus { border-color:var(--sky); color:var(--sky); }
+  .drop:focus-visible { outline:3px solid var(--purple); outline-offset:2px; }
+  .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
   .row { display:flex; gap:10px; flex-wrap:wrap; margin-top:14px; }
   button { background:var(--card); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:10px 14px; font-size:14px; cursor:pointer; }
   button.primary { background:var(--sky); color:#03121f; border-color:var(--sky); font-weight:700; font-size:17px; padding:14px 20px; }
@@ -59,12 +61,13 @@
     <p class="sub" style="margin:10px 0 0">Checks a real report recorded on chain, then the same report with one letter changed.</p>
     <div id="compare" hidden>
       <div class="pair">
-        <div class="side"><h3>Original report</h3><div id="a-verdict" class="verdict" aria-live="polite"></div><div id="a-hash" class="mono"></div></div>
-        <div class="side"><h3>Same report, one letter changed</h3><div id="b-verdict" class="verdict" aria-live="polite"></div><div id="b-hash" class="mono"></div></div>
+        <div class="side"><h3>Original report</h3><div id="a-verdict" class="verdict"></div><div id="a-hash" class="mono"></div></div>
+        <div class="side"><h3>Same report, one letter changed</h3><div id="b-verdict" class="verdict"></div><div id="b-hash" class="mono"></div></div>
       </div>
       <p id="change" class="change"></p>
-      <p id="demo-why" class="sub" style="margin:6px 0 0" aria-live="polite"></p>
+      <p id="demo-why" class="sub" style="margin:6px 0 0"></p>
     </div>
+    <p id="demo-status" class="sr" role="status"></p>
   </div>
 
   <div class="card">
@@ -98,7 +101,7 @@
       <div class="stat"><b id="s-total">...</b><span>records</span><small>evidence fingerprints ever recorded</small></div>
       <div class="stat"><b id="s-active">...</b><span>active</span><small>still vouched for</small></div>
       <div class="stat"><b id="s-revoked">...</b><span>revoked</span><small>withdrawn by their author</small></div>
-      <div class="stat"><b id="s-score">...</b><span>agent score</span><small>weighted average of review scores</small></div>
+      <div class="stat"><b id="s-score">...</b><span>agent score</span><small>recent reviews count most, each moves it 30% toward its score</small></div>
     </div>
     <p class="sub" style="margin:10px 0 0">Live from the ledger: <span id="s-age" aria-live="off">reading...</span>.
       Ledger page: <a href="https://onyx.testnets.gno.land/r/g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql/aegis_attest">aegis_attest on onyx-1</a></p>
@@ -164,7 +167,7 @@
   // The one-click proof: the recorded report, then the same report with one letter changed, side by side.
   async function demo() {
     $("demo").disabled = true; $("compare").hidden = false; $("change").textContent = ""; $("demo-why").textContent = "";
-    $("a-hash").textContent = ""; $("b-hash").textContent = "";
+    $("a-hash").textContent = ""; $("b-hash").textContent = ""; $("demo-status").textContent = "Checking both copies";
     side("a", "wait", "CHECKING"); side("b", "wait", "WAITING");
     try {
       const orig = await sampleBytes();
@@ -182,9 +185,10 @@
       $("demo-why").textContent = ok1 && !ok2
         ? "The ledger vouches for the exact bytes that were recorded and for nothing else."
         : "Unexpected answer from the ledger. Check the record on the ledger page below.";
+      $("demo-status").textContent = "Original report " + (ok1 ? "VERIFIED" : "NOT FOUND") + ". Same report with one letter changed " + (ok2 ? "VERIFIED" : "NOT FOUND") + ". " + $("change").textContent;
       readStats();
     } catch (e) {
-      side("a", "no", "ERROR"); side("b", "no", ""); $("demo-why").textContent = e.message;
+      side("a", "no", "ERROR"); side("b", "no", ""); $("demo-why").textContent = e.message; $("demo-status").textContent = "Error: " + e.message;
     }
     $("demo").disabled = false;
   }

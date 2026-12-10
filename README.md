@@ -90,6 +90,7 @@ One change per step, with what it changed.
 | `91ee444` | Deploy the door and take the first seat | door written only | live, seated at height 1763322 |
 | `0de611c` | Docs must quote the door receipt | docs could drift from the receipt | a changed hash or height fails a test |
 | after `456b619` | A read limit on the page | a stalled RPC left the page on CHECKING | a stalled connection or reply body shows an error after 20 s, pinned by two tests |
+| after `16accbe` | One click proof on the verify page | a reader pressed two buttons and compared two raw hex lines | one button shows VERIFIED next to NOT FOUND, with the changed byte and the differing fingerprint characters marked |
 | dropped | A gnokey wrapper script for the door deploy | | dropped, because gnomcp already held the namespace key that signed v1 |
 
 ## Live deployment
