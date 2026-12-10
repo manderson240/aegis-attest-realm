@@ -1,0 +1,72 @@
+date: 2026-12-10
+command: GNOROOT=<v1.5.0 tree> scripts/gno_test.sh
+gno version: v1.5.0
+gno source commit: e75fef82c02876a4df92ad6e325c5479b9532168
+== realm
+=== RUN   TestRegisterAndSubmitAttestation
+--- PASS: TestRegisterAndSubmitAttestation (0.02s)
+--- GAS:  27509389
+=== RUN   TestAuthorOnlyRevocation
+--- PASS: TestAuthorOnlyRevocation (0.01s)
+--- GAS:  11547108
+=== RUN   TestSubmitRejectsBadInput
+--- PASS: TestSubmitRejectsBadInput (0.01s)
+--- GAS:  17953371
+=== RUN   TestRevokeGuards
+--- PASS: TestRevokeGuards (0.00s)
+--- GAS:  6036932
+=== RUN   TestScoreTruncatesTowardZero
+--- PASS: TestScoreTruncatesTowardZero (0.00s)
+--- GAS:  8324454
+=== RUN   TestKnownLimits
+--- PASS: TestKnownLimits (0.00s)
+--- GAS:  9666290
+ok      . 	0.94s
+== door
+=== RUN   TestAdmitNeedsAnAttestation
+--- PASS: TestAdmitNeedsAnAttestation (0.00s)
+--- GAS:  7627607
+=== RUN   TestAdmitNeedsTheMinimumScore
+--- PASS: TestAdmitNeedsTheMinimumScore (0.00s)
+--- GAS:  11138307
+=== RUN   TestSeatIsLostWhenTheAttestationIsRevoked
+--- PASS: TestSeatIsLostWhenTheAttestationIsRevoked (0.01s)
+--- GAS:  32760098
+=== RUN   TestVerifyPageAnswersFromTheLedger
+--- PASS: TestVerifyPageAnswersFromTheLedger (0.00s)
+--- GAS:  25985914
+=== RUN   TestKnownLimitSelfAttestationOpensTheDoor
+--- PASS: TestKnownLimitSelfAttestationOpensTheDoor (0.00s)
+--- GAS:  8764058
+=== RUN   TestHostileTaskCannotInjectMarkup
+--- PASS: TestHostileTaskCannotInjectMarkup (0.01s)
+--- GAS:  46314830
+=== RUN   TestSeatIsLostWhenTheScoreFalls
+--- PASS: TestSeatIsLostWhenTheScoreFalls (0.01s)
+--- GAS:  46876816
+=== RUN   TestSeatPageShowsScoreAtAdmit
+--- PASS: TestSeatPageShowsScoreAtAdmit (0.01s)
+--- GAS:  45477528
+=== RUN   TestAdmitRefusesACodeCaller
+--- PASS: TestAdmitRefusesACodeCaller (0.00s)
+--- GAS:  4737606
+=== RUN   TestVerifyPageEscapesTheAddressSegment
+--- PASS: TestVerifyPageEscapesTheAddressSegment (0.00s)
+--- GAS:  3656635
+=== RUN   TestRouteSafeAllowList
+--- PASS: TestRouteSafeAllowList (0.00s)
+--- GAS:  1422646
+=== RUN   TestUnsafeTaskGetsNoVerifyLink
+--- PASS: TestUnsafeTaskGetsNoVerifyLink (0.01s)
+--- GAS:  49798846
+=== RUN   TestVerifyMalformedHashReturnsFalseWithoutPanic
+--- PASS: TestVerifyMalformedHashReturnsFalseWithoutPanic (0.00s)
+--- GAS:  6164045
+=== RUN   TestVerifyTrueForAnActiveTriple
+--- PASS: TestVerifyTrueForAnActiveTriple (0.00s)
+--- GAS:  15567239
+=== RUN   TestVerifyFalseOnceRevoked
+--- PASS: TestVerifyFalseOnceRevoked (0.00s)
+--- GAS:  8706626
+ok      . 	0.97s
+exit: 0

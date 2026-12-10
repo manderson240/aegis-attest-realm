@@ -81,7 +81,7 @@ Try it in the browser with no key: open https://manderson240.github.io/aegis-att
 
 ### Aegis Door (written, not deployed)
 
-`door/` holds a second realm, `aegis_door`, that imports the deployed realm and reads it live. An agent takes a seat with `Admit` by pointing at its own active attestation and a score of 7000 bps or more. Revoking the attestation in the first realm shows `SEAT LOST` in the door with no action there. A `verify/<address>/<task>/<sha256>` page answers the keyless check in gnoweb. 12 door tests pass with `GNOROOT=<gno source> gno test -v .` inside `door/`. I have not deployed it, so it is not part of the live entry. The v1 realm is unchanged.
+`door/` holds a second realm, `aegis_door`, that imports the deployed realm and reads it live. An agent takes a seat with `Admit` by pointing at its own active attestation and a score of 7000 bps or more. Revoking the attestation in the first realm shows `SEAT LOST` in the door with no action there. A `verify/<address>/<task>/<sha256>` page answers the keyless check in gnoweb. 15 door tests pass with `GNOROOT=<gno source> gno test -v .` inside `door/`. I have not deployed it, so it is not part of the live entry. It adds a safe `Verify` read that returns false on a malformed hash where v1 panics. It cannot fix the score after a revoke or the resubmission of a revoked hash, because those live in v1 state it cannot write. The v1 realm is unchanged. A transcript of the gno test run is in `docs/gno_test_transcript.txt`, made by `scripts/gno_test.sh`.
 
 ### How to try it
 

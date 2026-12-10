@@ -70,6 +70,24 @@ func HasSeat(agent address) bool {
 	return stillHolds(s)
 }
 
+// Verify is a safe read of the ledger. It returns false for an invalid agent, an empty task or a
+// malformed hash, where VerifyEvidenceHash in the deployed realm panics. Otherwise it returns what
+// aegis_attest.VerifyEvidenceHash returns, so a revoked or missing attestation is also false.
+func Verify(agent address, task string, hash string) bool {
+	if !agent.IsValid() {
+		return false
+	}
+	task = sanitizeTask(task)
+	if task == "" {
+		return false
+	}
+	hash = strings.ToLower(strings.TrimSpace(strings.TrimPrefix(strings.TrimPrefix(hash, "0x"), "0X")))
+	if !isSHA256(hash) {
+		return false
+	}
+	return aegis_attest.VerifyEvidenceHash(agent, task, hash)
+}
+
 func stillHolds(s *Seat) bool {
 	return aegis_attest.VerifyEvidenceHash(s.Agent, s.Task, s.Hash) &&
 		aegis_attest.GetAgentScoreBps(s.Agent) >= MinScoreBps

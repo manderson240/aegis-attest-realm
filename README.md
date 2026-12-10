@@ -15,7 +15,7 @@ I built it because agent output usually disappears into logs. A small on-chain l
 
 ## Try it in under a minute
 
-No key and no wallet. Output captured on 2026-12-06 from the live `onyx-1` realm, height `1672083` at that read (the height grows, the counts did not change).
+No key and no wallet. Output below was read live from the `onyx-1` realm on 2026-12-10, height `1759968` at that read (the height grows, the counts did not change).
 
 1. Open the dashboard: https://onyx.testnets.gno.land/r/g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql/aegis_attest . It showed agent `aegis-attest`, four `VERIFIED` rows and one `REVOKED` row (I counted the words in the page HTML, HTTP 200).
 2. Check a file from this repo against the ledger. Expect `"attested": true`:
@@ -26,7 +26,7 @@ uv sync && uv run aegis-attest verify --file docs/review_onyx_1552732.md --subje
 ```
 
 3. Change one byte of the file and run it again. The hash changes and `attested` turns `false`.
-4. Read the totals: `uv run aegis-attest summary` returned `("agents=1|total_attestations=5|active=4|revoked=1|height=1672083" string)`. The agent score read returned `(7864 int)`.
+4. Read the totals: `uv run aegis-attest summary` returned `("agents=1|total_attestations=5|active=4|revoked=1|height=1759968" string)`. The agent score read, `GetAgentScoreBps` through `aegis_attest.client.qeval` (the same free vm/qeval call, no `gnokey` needed), returned `(7864 int)`.
 
 ## Live deployment
 
@@ -55,12 +55,12 @@ cmp deployed.gno realm/aegis_attest.gno && echo identical
 | Required: testnet deployment link | https://onyx.testnets.gno.land/r/g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql/aegis_attest |
 | Required: genuine Gno component | A realm with avl trees, `Render`, `txlink`, events and `IsUserCall` guards |
 
-Read-only commands, values last read on 2026-12-05 (the height grows, the counts did not change):
+Read-only commands, values read live on 2026-12-10 (the height grows, the counts did not change):
 
 ```bash
 R=gno.land/r/g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql/aegis_attest
 gnokey query vm/qeval -remote https://rpc.onyx.testnets.gno.land:443 -data "$R.GetSummary()"
-# ("agents=1|total_attestations=5|active=4|revoked=1|height=1648754" string)
+# ("agents=1|total_attestations=5|active=4|revoked=1|height=1759968" string)
 gnokey query vm/qeval -remote https://rpc.onyx.testnets.gno.land:443 \
   -data "$R.GetAgentScoreBps(\"g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql\")"
 # (7864 int)
@@ -184,11 +184,13 @@ You need `git` and the `gno` binary at v1.5.0 (check with `gno version`). The re
 git clone --depth 1 --branch v1.5.0 --filter=blob:none --sparse https://github.com/gnolang/gno "$GNOSRC"
 git -C "$GNOSRC" sparse-checkout set gnovm/stdlibs gnovm/tests/stdlibs examples
 cd realm && GNOROOT="$GNOSRC" gno test -v .   # 6 realm tests, gno v1.5.0
-cd ../door && GNOROOT="$GNOSRC" gno test -v .  # 12 door tests, imports the realm above
+cd ../door && GNOROOT="$GNOSRC" gno test -v .  # 15 door tests, imports the realm above
 cd .. && uv run pytest -q                    # 38 Python tests
 ```
 
-The door tests are `TestAdmitNeedsAnAttestation`, `TestAdmitNeedsTheMinimumScore`, `TestSeatIsLostWhenTheAttestationIsRevoked`, `TestVerifyPageAnswersFromTheLedger`, the pinned limit, `TestHostileTaskCannotInjectMarkup`, `TestSeatIsLostWhenTheScoreFalls`, `TestSeatPageShowsScoreAtAdmit`, `TestAdmitRefusesACodeCaller`, `TestVerifyPageEscapesTheAddressSegment`, `TestRouteSafeAllowList` and `TestUnsafeTaskGetsNoVerifyLink`. The realm tests cover the happy path, bad hashes, the score range, duplicates, the revoke rules, integer rounding and the limits below. The Python tests replay unedited RPC replies saved in `tests/fixtures/`. `gnomod.toml` declares `gno = "0.9"`, which is the module language version. The toolchain used is gno v1.5.0.
+`scripts/gno_test.sh` runs both suites in one command. It uses `$GNOROOT` if you set it, otherwise it makes a sparse shallow clone of gno at v1.5.0 into a cache dir, and it installs `gno` v1.5.0 only if the one on your PATH is another version. The full output of a run on 2026-12-10 is in [docs/gno_test_transcript.txt](docs/gno_test_transcript.txt).
+
+The door tests are `TestAdmitNeedsAnAttestation`, `TestAdmitNeedsTheMinimumScore`, `TestSeatIsLostWhenTheAttestationIsRevoked`, `TestVerifyPageAnswersFromTheLedger`, the pinned limit, `TestHostileTaskCannotInjectMarkup`, `TestSeatIsLostWhenTheScoreFalls`, `TestSeatPageShowsScoreAtAdmit`, `TestAdmitRefusesACodeCaller`, `TestVerifyPageEscapesTheAddressSegment`, `TestRouteSafeAllowList`, `TestUnsafeTaskGetsNoVerifyLink`, `TestVerifyMalformedHashReturnsFalseWithoutPanic`, `TestVerifyTrueForAnActiveTriple` and `TestVerifyFalseOnceRevoked`. The realm tests cover the happy path, bad hashes, the score range, duplicates, the revoke rules, integer rounding and the limits below. The Python tests replay unedited RPC replies saved in `tests/fixtures/`. `gnomod.toml` declares `gno = "0.9"`, which is the module language version. The toolchain used is gno v1.5.0.
 
 ## Limits
 
@@ -202,7 +204,14 @@ These are real. The first five are pinned by `TestKnownLimits`, so a change in b
 - The revoke reason is stored and emitted as an event but not shown on the page.
 - Revoking attestation `#4` (`demo:revocation-proof`) left the score at `8021` bps, because `RevokeAttestation` does not take revoked entries out of the score. The state at the 2026-12-01 snapshot is `agents=1|total_attestations=5|active=4|revoked=1|height=1552778`, with a score of `7864` after the second author's review.
 
-The realm on chain cannot be edited, so fixes for these go into a new version.
+The realm on chain cannot be edited, so fixes for these go into a new version. The door (written and tested, not deployed) fixes what it can from outside:
+
+| Limit | v1 (deployed) | door (written, not deployed) |
+| --- | --- | --- |
+| `VerifyEvidenceHash` panics on a malformed hash | Panics, the RPC returns an error | `Verify(agent, task, hash)` returns false and never panics, pinned by `TestVerifyMalformedHashReturnsFalseWithoutPanic` |
+| Revoke does not recompute the score | Score stays at the old EMA | Not fixable in the door. It only reads `GetAgentScoreBps`, which is the stored score, and v1 exposes no per attestation scores to rebuild it from |
+| A revoked hash cannot be resubmitted | Refused as a duplicate | Not fixable in the door. The ledger lives in v1, and the door cannot write to it or read which hash was revoked |
+| `NOT VERIFIED` cannot tell revoked from missing | One bool | Same. v1 only returns a bool |
 
 ## Future roadmap
 

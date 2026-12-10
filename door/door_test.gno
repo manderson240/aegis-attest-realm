@@ -214,3 +214,35 @@ func TestUnsafeTaskGetsNoVerifyLink(cur realm, t *testing.T) {
 	uassert.True(t, strings.HasSuffix(row, "| n/a |"))
 	uassert.False(t, strings.Contains(row, "](http:e.com"))
 }
+
+// DISCRIMINATING: v1 VerifyEvidenceHash panics on a malformed hash. Verify must return false.
+func TestVerifyMalformedHashReturnsFalseWithoutPanic(cur realm, t *testing.T) {
+	testing.SetRealm(testing.NewUserRealm(reviewer))
+	aegis_attest.SubmitAttestation(cross(cur), agentOne, "safe-read-task", digestA, 9000, "ok")
+	for _, bad := range []string{"", "not-a-hash", "abc", digestA + "a", strings.Repeat("g", 64)} {
+		uassert.False(t, Verify(agentOne, "safe-read-task", bad))
+	}
+	uassert.False(t, Verify(agentOne, "   ", digestA))
+	uassert.False(t, Verify(address("nobody"), "safe-read-task", digestA))
+	// The same input aborts in v1, which is the limit this read avoids.
+	uassert.AbortsContains(t, cur, "64 hex chars", func() {
+		aegis_attest.VerifyEvidenceHash(agentOne, "safe-read-task", "not-a-hash")
+	})
+}
+
+func TestVerifyTrueForAnActiveTriple(cur realm, t *testing.T) {
+	testing.SetRealm(testing.NewUserRealm(reviewer))
+	aegis_attest.SubmitAttestation(cross(cur), agentTwo, "active-task", digestA, 9000, "ok")
+	uassert.True(t, Verify(agentTwo, "active-task", digestA))
+	uassert.True(t, Verify(agentTwo, "active-task", strings.ToUpper(digestA)))
+	uassert.False(t, Verify(agentTwo, "active-task", digestB))
+	uassert.False(t, Verify(agentOne, "active-task", digestA))
+}
+
+func TestVerifyFalseOnceRevoked(cur realm, t *testing.T) {
+	testing.SetRealm(testing.NewUserRealm(reviewer))
+	id := aegis_attest.SubmitAttestation(cross(cur), agentTri, "revoked-task", digestB, 9000, "ok")
+	uassert.True(t, Verify(agentTri, "revoked-task", digestB))
+	aegis_attest.RevokeAttestation(cross(cur), id, "withdrawn")
+	uassert.False(t, Verify(agentTri, "revoked-task", digestB))
+}
