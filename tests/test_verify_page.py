@@ -149,7 +149,7 @@ def test_share_link_round_trips_the_exact_task(task: str) -> None:
 
 @pytest.mark.parametrize(
     "search",
-    ["", "?sample=1", "?sample=1&flip=1", f"?agent={SUBJECT}&task=t", f"?task=t&hash={DIGEST}"],
+    ["", "?sample=1", "?sample=1&flip=1", f"?agent={SUBJECT}&task=t", f"?task=t&hash={DIGEST}", f"?agent={SUBJECT}&hash={DIGEST}"],
 )
 def test_share_reader_ignores_links_that_are_not_complete_shares(search: str) -> None:
     assert _page(FALSE_REPLY, [], searches=[search])["reads"] == [None]

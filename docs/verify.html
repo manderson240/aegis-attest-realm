@@ -148,10 +148,12 @@
     $("fname").textContent = "Shared link. Drop your copy of the file to confirm it is the same bytes.";
     $("hash").textContent = "sha256 " + expected;
     show("wait", "CHECKING", "");
+    // A file dropped before this reply arrives has its own verdict, so the link's answer must not overwrite it.
     V.verify(shared.subject, shared.task, expected).then((ok) => {
+      if (bytes) return;
       if (ok) { show("yes", "ON CHAIN", "An active attestation holds the hash in this link. Drop your copy of the file to check it has this hash."); offerShare(expected); }
       else show("no", "NOT FOUND", "No active attestation holds the hash in this link. It may be revoked, or the link was changed.");
-    }).catch((e) => show("no", "ERROR", e.message));
+    }).catch((e) => { if (!bytes) show("no", "ERROR", e.message); });
   }
   const q = new URLSearchParams(location.search);
   if (!shared && q.get("sample") === "1") {
