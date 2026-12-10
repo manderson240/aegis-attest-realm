@@ -214,7 +214,7 @@ Recompute the score on revoke, show the revoke reason on the page, and add an op
 - Realm: https://onyx.testnets.gno.land/r/g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql/aegis_attest
 - Browser verify page: https://manderson240.github.io/aegis-attest-realm/verify.html
 - Repository: https://github.com/manderson240/aegis-attest-realm
-- Demo video: https://raw.githubusercontent.com/manderson240/aegis-attest-realm/main/docs/aegis_attest_demo.mp4 (87 s, 2560x1440)
+- Demo video: https://raw.githubusercontent.com/manderson240/aegis-attest-realm/main/docs/aegis_attest_demo.mp4 (88 s, 2560x1440)
 
 ## License
 
