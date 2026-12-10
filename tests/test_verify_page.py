@@ -35,8 +35,11 @@ HARNESS = r"""
 const fs = require("fs");
 const input = JSON.parse(fs.readFileSync(0, "utf8"));
 const seen = [];
+const stall = (opts) => new Promise((_, reject) => opts.signal.addEventListener("abort", () => reject(new Error("aborted"))));
 globalThis.fetch = input.hang
-  ? (url, opts) => { seen.push(url); return new Promise((_, reject) => opts.signal.addEventListener("abort", () => reject(new Error("aborted")))); }
+  ? (url, opts) => { seen.push(url); return stall(opts); }
+  : input.hangBody
+  ? async (url, opts) => { seen.push(url); return { ok: true, json: () => stall(opts) }; }
   : async (url) => { seen.push(url); return { ok: true, json: async () => input.reply }; };
 if (input.timeoutMs) globalThis.AEGIS_TIMEOUT_MS = input.timeoutMs;
 require("vm").runInThisContext(fs.readFileSync(input.page, "utf8"), { filename: input.page });
@@ -63,6 +66,7 @@ def _page(
     links: list | None = None,
     searches: list[str] | None = None,
     hang: bool = False,
+    hang_body: bool = False,
     timeout_ms: int | None = None,
 ) -> dict:
     payload = {
@@ -74,6 +78,7 @@ def _page(
         "links": links or [],
         "searches": searches or [],
         "hang": hang,
+        "hangBody": hang_body,
         "timeoutMs": timeout_ms,
     }
     run = subprocess.run(
@@ -181,3 +186,9 @@ def test_a_stalled_rpc_ends_in_a_timeout_error_not_an_answer() -> None:
     case = _page(TRUE_REPLY, [[SUBJECT, "t", DIGEST]], hang=True, timeout_ms=50)["cases"][0]
     assert "ok" not in case
     assert "timed out" in case["error"] and len(case["urls"]) == 1
+
+
+def test_a_stalled_reply_body_also_ends_in_a_timeout_error() -> None:
+    case = _page(TRUE_REPLY, [[SUBJECT, "t", DIGEST]], hang_body=True, timeout_ms=50)["cases"][0]
+    assert "ok" not in case
+    assert "timed out" in case["error"]

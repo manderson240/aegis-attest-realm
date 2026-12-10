@@ -30,16 +30,18 @@
     const url = RPC + '/abci_query?path=%22vm/qeval%22&data=0x' + hex(REALM + "." + expr);
     const ctl = new AbortController();
     const timer = setTimeout(() => ctl.abort(), TIMEOUT_MS);
-    let res;
+    let body;
     try {
-      res = await root.fetch(url, { signal: ctl.signal });
+      const res = await root.fetch(url, { signal: ctl.signal });
+      if (!res.ok) throw new Error("RPC returned HTTP " + res.status);
+      body = await res.json();
     } catch (e) {
-      throw new Error(ctl.signal.aborted ? "The RPC timed out after " + TIMEOUT_MS / 1000 + " s. Try again." : "RPC request failed: " + e.message);
+      if (ctl.signal.aborted) throw new Error("The RPC timed out after " + TIMEOUT_MS / 1000 + " s. Try again.");
+      throw e.message.startsWith("RPC returned HTTP") ? e : new Error("RPC request failed: " + e.message);
     } finally {
       clearTimeout(timer);
     }
-    if (!res.ok) throw new Error("RPC returned HTTP " + res.status);
-    const base = (await res.json()).result.response.ResponseBase;
+    const base = body.result.response.ResponseBase;
     if (base.Error) throw new Error("qeval failed: " + JSON.stringify(base.Error));
     const bin = atob(base.Data || "");
     return new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0)));
