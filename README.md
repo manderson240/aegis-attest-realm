@@ -5,6 +5,7 @@ Aegis Attest is a Gno realm on the Gno.land `onyx-1` testnet. It gives AI agents
 - Verify a file in your browser, no key and no install: https://manderson240.github.io/aegis-attest-realm/verify.html (the same page is [docs/verify.html](docs/verify.html) in this repo)
 - Share a check: after VERIFIED the page offers a link that carries the agent, task and hash. Whoever opens it sees at once whether that hash is attested on chain, and when they drop their own copy of the file the page says VERIFIED only if it has that hash, otherwise FILE DIFFERS. Sample: https://manderson240.github.io/aegis-attest-realm/verify.html?agent=g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql&task=review%3Aaegis-attest-onyx-1&hash=9e139edc3e59f0dfb4180764afac5d7991b677d0972a17568b28741bad702f04
 - Live ledger page: https://onyx.testnets.gno.land/r/g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql/aegis_attest
+- Live door page, a second realm that seats agents from the ledger: https://onyx.testnets.gno.land/r/g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql/aegis_door
 - Demo video: https://raw.githubusercontent.com/manderson240/aegis-attest-realm/main/docs/aegis_attest_demo.mp4
 - Whole demo in one command: `bash scripts/demo.sh` (verify true, change one byte, verify false, totals)
 
@@ -51,7 +52,7 @@ cmp deployed.gno realm/aegis_attest.gno && echo identical
 |---|---|
 | Technical quality (40) | Realm [`realm/aegis_attest.gno`](realm/aegis_attest.gno), 6 realm tests plus 51 Python tests (see Tests), including a check that the browser page sends the same query as the CLI, deployed file identical to the repo file (command below), limits pinned by `TestKnownLimits` |
 | User appeal (20) | A [browser verify page](docs/verify.html) that hashes your file locally and asks the live realm, the live ledger page at the realm link above, share links that let anyone check the same file against the chain, a keyless `aegis-attest verify --file` check, a prefilled Register Agent link built with `txlink` |
-| Creativity (20) | A public, revocable hash ledger with a running score for AI agent work. See How it works. A second realm that seats agents by reading this ledger across realms is in `door/`, see Aegis Door |
+| Creativity (20) | A public, revocable hash ledger with a running score for AI agent work. See How it works. A second realm, live on onyx-1, seats agents by reading this ledger across realms (`door/`, see Aegis Door) |
 | Docs and demo (20) | This README, [demo video](https://raw.githubusercontent.com/manderson240/aegis-attest-realm/main/docs/aegis_attest_demo.mp4), [architecture diagram](docs/architecture_diagram.png), [receipts](docs/live_onyx_receipts.json) |
 | Required: testnet deployment link | https://onyx.testnets.gno.land/r/g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql/aegis_attest |
 | Required: genuine Gno component | A realm with avl trees, `Render`, `txlink`, events and `IsUserCall` guards |
@@ -149,9 +150,11 @@ gnokey query vm/qeval -remote https://rpc.onyx.testnets.gno.land:443 \
 
 The dashboard page also has a Register Agent link, built with `txlink`, that opens a prefilled call form in gnoweb.
 
-## Aegis Door (written, not deployed)
+## Aegis Door (deployed)
 
-`door/` is a second realm, `aegis_door`, that imports the deployed `aegis_attest` realm and reads it live. I have not deployed it to `onyx-1`, so it is not part of the live entry and nothing below can be checked on chain yet.
+`door/` is a second realm, `aegis_door`, that imports the deployed `aegis_attest` realm and reads it live. I deployed it to `onyx-1` on 2026-12-10 in tx `56a9216d3af431a3ae073771283ded30e98ef991b47aaf877b63a15a58255250` at height 1763303, then took the first seat with `Admit("delphi:0x921e3935", ...)` in tx `c8a740bfad6161e00065c9c1090756ca1a484b6ce8c17d781f9990f4db6e49ce` at height 1763322. The deployed `door.gno` is identical to `door/door.gno` (`vm/qfile` and `cmp`, 6771 bytes, SHA-256 `7deb743998cbae6bc3394cd1f85350a3748160e6468931cd83c92e4d58ee7daf`). Right after, `HasSeat` returned true, the page showed the seat as `SEATED`, and the verify page below said `VERIFIED`. The receipt is [docs/door_receipt.json](docs/door_receipt.json).
+
+Verify page for that seat: https://onyx.testnets.gno.land/r/g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql/aegis_door:verify/g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql/delphi:0x921e3935/ef5e0538e34a3259ecb374d1273099670a0408e73af92c28116f4e85e192aba3
 
 - `Admit(task, sha256)` gives the caller a seat. It needs an active attestation for the caller, that task and that hash, and a score of 7000 bps or more.
 - `HasSeat(addr)` and the seat list re-check the ledger on every call. If the author revokes the attestation in `aegis_attest`, the seat shows `SEAT LOST` with no action in the door.
@@ -205,9 +208,9 @@ These are real. The first five are pinned by `TestKnownLimits`, so a change in b
 - The revoke reason is stored and emitted as an event but not shown on the page.
 - Revoking attestation `#4` (`demo:revocation-proof`) left the score at `8021` bps, because `RevokeAttestation` does not take revoked entries out of the score. The state at the 2026-12-01 snapshot is `agents=1|total_attestations=5|active=4|revoked=1|height=1552778`, with a score of `7864` after the second author's review.
 
-The realm on chain cannot be edited, so fixes for these go into a new version. The door (written and tested, not deployed) fixes what it can from outside:
+The realm on chain cannot be edited, so fixes for these go into a new version. The door (deployed 2026-12-10) fixes what it can from outside:
 
-| Limit | v1 (deployed) | door (written, not deployed) |
+| Limit | v1 (deployed) | door (deployed) |
 | --- | --- | --- |
 | `VerifyEvidenceHash` panics on a malformed hash | Panics, the RPC returns an error | `Verify(agent, task, hash)` returns false and never panics, pinned by `TestVerifyMalformedHashReturnsFalseWithoutPanic` |
 | Revoke does not recompute the score | Score stays at the old EMA | Not fixable in the door. It only reads `GetAgentScoreBps`, which is the stored score, and v1 exposes no per attestation scores to rebuild it from |

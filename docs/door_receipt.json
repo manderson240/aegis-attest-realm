@@ -1,0 +1,37 @@
+{
+ "chain_id": "onyx-1",
+ "rpc": "https://rpc.onyx.testnets.gno.land:443",
+ "realm": "gno.land/r/g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql/aegis_door",
+ "signer": "g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql",
+ "calls": [
+  {
+   "func": "AddPackage",
+   "tx_hash": "56a9216d3af431a3ae073771283ded30e98ef991b47aaf877b63a15a58255250",
+   "height": 1763303,
+   "gas_used": 11184839,
+   "files": [
+    "gnomod.toml",
+    "door.gno"
+   ],
+   "package_status": "live"
+  },
+  {
+   "func": "Admit",
+   "tx_hash": "c8a740bfad6161e00065c9c1090756ca1a484b6ce8c17d781f9990f4db6e49ce",
+   "height": 1763322,
+   "gas_used": 10253694,
+   "task": "delphi:0x921e3935",
+   "evidence_sha256": "ef5e0538e34a3259ecb374d1273099670a0408e73af92c28116f4e85e192aba3"
+  }
+ ],
+ "checked_2026_12_10": {
+  "door_gno_cmp_repo": "identical",
+  "door_gno_sha256": "7deb743998cbae6bc3394cd1f85350a3748160e6468931cd83c92e4d58ee7daf",
+  "door_gno_bytes": 6771,
+  "HasSeat": "(true bool)",
+  "Verify_true_triple": "(true bool)",
+  "Verify_malformed_hash": "(false bool)",
+  "render_verify": "VERIFIED, score 7864",
+  "render_verify_changed_hash": "NOT VERIFIED"
+ }
+}

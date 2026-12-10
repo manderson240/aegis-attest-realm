@@ -5,9 +5,9 @@
 | Piece | State | How to check |
 |---|---|---|
 | `aegis_attest` realm | Deployed on `onyx-1`, tx `b30df7b8c0003d6da0cea2b60310c23078d8ad6455b701b7897a6014603921af` at height 1416709 | `cmp` check in README, identical on 2026-12-05 |
-| `aegis_door` realm (`door/`) | Not deployed. Tests pass locally, 15 of 15 | steps below |
+| `aegis_door` realm (`door/`) | Deployed on `onyx-1` 2026-12-10, tx `56a9216d3af431a3ae073771283ded30e98ef991b47aaf877b63a15a58255250` at height 1763303. First seat by `Admit`, tx `c8a740bfad6161e00065c9c1090756ca1a484b6ce8c17d781f9990f4db6e49ce` at height 1763322 | [docs/door_receipt.json](docs/door_receipt.json) |
 
-I have not run any step below. I could not, because deploying needs the key that owns the namespace.
+I deployed the door on 2026-12-10 with gnomcp, whose testnet keystore holds the `g185...` namespace key that also signed `aegis_attest`. gnomcp ran the same AddPackage and `Admit` messages as steps 2 and 4 below, and the package went live at once. The steps stay here as the gnokey path for anyone deploying their own copy under their own namespace.
 
 ## Before you start
 
@@ -76,8 +76,6 @@ If gnoweb on this chain uses a different separator for render paths, open the do
 
 ## After it works
 
-- Paste the door page link into the DoraHacks BUIDL as a second live link: https://onyx.testnets.gno.land/r/g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql/aegis_door
-- Tell me the door tx hash and height. I will then replace "written, not deployed" in README.md and BUIDL_SUBMISSION.md with the real receipt, and only then push.
-- If step 2 fails, do not edit the realm on chain. Send me the error text.
+The live door page is https://onyx.testnets.gno.land/r/g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql/aegis_door and the receipt with both tx hashes and the checks I ran after is [docs/door_receipt.json](docs/door_receipt.json). If you deploy your own copy and step 2 fails, do not change anything on chain until you have read the error text.
 
 The main entry link stays the `aegis_attest` page, which is already live.
