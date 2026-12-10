@@ -83,5 +83,30 @@
     return { subject: subject.trim(), task: task, digest: digest.trim().toLowerCase() };
   }
 
-  root.AegisVerify = { RPC, REALM, SAMPLE, sha256Hex, cleanTask, verify, summary, score, shareLink, readShare };
+  // Change one character a reader can see: the first ASCII letter at or after the middle of the file
+  // has its case swapped. A file with no letter there gets its last byte changed instead.
+  function changeOneByte(bytes) {
+    const out = bytes.slice();
+    const isLetter = (b) => (b >= 65 && b <= 90) || (b >= 97 && b <= 122);
+    let i = Math.floor(out.length / 2);
+    while (i < out.length && !isLetter(out[i])) i++;
+    if (i >= out.length) i = out.length - 1;
+    const before = out[i];
+    out[i] = isLetter(before) ? before ^ 0x20 : before ^ 1;
+    return { bytes: out, index: i, before: before, after: out[i] };
+  }
+
+  // Positions where two hex strings differ, so the page can highlight them.
+  function diffPositions(a, b) {
+    const out = [];
+    for (let i = 0; i < Math.max(a.length, b.length); i++) if (a[i] !== b[i]) out.push(i);
+    return out;
+  }
+
+  // 7864 basis points reads as 78.6%.
+  function percent(bps) {
+    return bps === null || bps === undefined ? "?" : (bps / 100).toFixed(1) + "%";
+  }
+
+  root.AegisVerify = { RPC, REALM, SAMPLE, sha256Hex, cleanTask, verify, summary, score, shareLink, readShare, changeOneByte, diffPositions, percent };
 })(globalThis);

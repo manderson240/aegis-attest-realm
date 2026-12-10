@@ -49,6 +49,15 @@ const V = globalThis.AegisVerify;
   out.links = (input.links || []).map((a) => V.shareLink(...a));
   out.reads = (input.searches || []).map((q) => V.readShare(q));
   out.sha = await V.sha256Hex(fs.readFileSync(input.sample));
+  if (input.helpers) {
+    const flip = (arr) => { const r = V.changeOneByte(Uint8Array.from(arr)); return { bytes: Array.from(r.bytes), index: r.index, before: r.before, after: r.after }; };
+    out.helpers = {
+      flips: input.helpers.flips.map(flip),
+      sampleFlip: (() => { const r = V.changeOneByte(new Uint8Array(fs.readFileSync(input.sample))); return { index: r.index, before: r.before, after: r.after }; })(),
+      diffs: input.helpers.diffs.map(([a, b]) => V.diffPositions(a, b)),
+      percents: input.helpers.percents.map(V.percent),
+    };
+  }
   for (const [s, t, d] of input.cases) {
     seen.length = 0;
     try { out.cases.push({ ok: await V.verify(s, t, d), urls: [...seen] }); }
@@ -68,6 +77,7 @@ def _page(
     hang: bool = False,
     hang_body: bool = False,
     timeout_ms: int | None = None,
+    helpers: dict | None = None,
 ) -> dict:
     payload = {
         "page": str(ROOT / "docs" / "verify.js"),
@@ -80,6 +90,7 @@ def _page(
         "hang": hang,
         "hangBody": hang_body,
         "timeoutMs": timeout_ms,
+        "helpers": helpers,
     }
     run = subprocess.run(
         ["node", "-e", HARNESS],
@@ -192,3 +203,38 @@ def test_a_stalled_reply_body_also_ends_in_a_timeout_error() -> None:
     case = _page(TRUE_REPLY, [[SUBJECT, "t", DIGEST]], hang_body=True, timeout_ms=50)["cases"][0]
     assert "ok" not in case
     assert "timed out" in case["error"]
+
+
+def _helpers(**kw) -> dict:
+    base = {"flips": [], "diffs": [], "percents": []}
+    base.update(kw)
+    return _page(FALSE_REPLY, [], helpers=base)["helpers"]
+
+
+def test_one_byte_change_swaps_the_case_of_a_letter_a_reader_can_see() -> None:
+    flip = _helpers(flips=[list(b"12345abcde\n")])["flips"][0]
+    assert flip["index"] == 5 and chr(flip["before"]) == "a" and chr(flip["after"]) == "A"
+    assert flip["bytes"] == list(b"12345Abcde\n")
+
+
+def test_one_byte_change_on_the_sample_changes_exactly_one_byte_and_flips_the_verdict_hash() -> None:
+    raw = SAMPLE.read_bytes()
+    got = _helpers()["sampleFlip"]
+    assert chr(got["before"]).isalpha() and chr(got["after"]) == chr(got["before"]).swapcase()
+    changed = bytearray(raw)
+    changed[got["index"]] = got["after"]
+    assert sum(a != b for a, b in zip(raw, changed)) == 1
+    assert hashlib.sha256(bytes(changed)).hexdigest() != hashlib.sha256(raw).hexdigest()
+
+
+def test_one_byte_change_without_a_letter_still_changes_one_byte() -> None:
+    flip = _helpers(flips=[[0, 1, 2, 3]])["flips"][0]
+    assert flip["index"] == 3 and flip["bytes"] == [0, 1, 2, 2]
+
+
+def test_hash_diff_marks_every_differing_position_and_nothing_else() -> None:
+    assert _helpers(diffs=[["abcd", "abXd"], ["aaaa", "aaaa"], ["ab", "ba"]])["diffs"] == [[2], [], [0, 1]]
+
+
+def test_score_reads_as_a_percent() -> None:
+    assert _helpers(percents=[7864, 10000, 0, None])["percents"] == ["78.6%", "100.0%", "0.0%", "?"]

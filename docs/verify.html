@@ -8,67 +8,99 @@
   :root { --bg:#030712; --surface:#0d1322; --card:#1e293b; --border:#334155; --text:#f8fafc; --body:#cbd5e1;
           --muted:#94a3b8; --sky:#38bdf8; --purple:#c084fc; --green:#22c55e; --red:#ef4444; --amber:#f59e0b; }
   * { box-sizing: border-box; }
+  [hidden] { display:none !important; }
   body { margin:0; background:var(--bg); color:var(--body); font:16px/1.5 -apple-system,"Segoe UI",Roboto,sans-serif; }
   main { max-width:760px; margin:0 auto; padding:32px 20px 48px; }
-  h1 { color:var(--text); font-size:28px; margin:0 0 4px; }
-  .sub { color:var(--muted); margin:0 0 24px; }
+  h1 { color:var(--text); font-size:30px; line-height:1.2; margin:0 0 10px; }
+  h2 { color:var(--text); font-size:18px; margin:0 0 8px; }
+  .sub { color:var(--muted); margin:0 0 20px; }
   .card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:20px; margin-bottom:16px; }
   label { display:block; color:var(--muted); font-size:13px; margin:12px 0 4px; }
   input[type=text] { width:100%; background:var(--card); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:10px; font:14px monospace; }
   .drop { border:2px dashed var(--border); border-radius:12px; padding:28px; text-align:center; cursor:pointer; color:var(--muted); }
-  .drop.over { border-color:var(--sky); color:var(--sky); }
+  .drop.over, .drop:focus { border-color:var(--sky); color:var(--sky); outline:none; }
   .row { display:flex; gap:10px; flex-wrap:wrap; margin-top:14px; }
   button { background:var(--card); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:10px 14px; font-size:14px; cursor:pointer; }
-  button.primary { background:var(--sky); color:#03121f; border-color:var(--sky); font-weight:600; }
+  button.primary { background:var(--sky); color:#03121f; border-color:var(--sky); font-weight:700; font-size:17px; padding:14px 20px; }
+  button:focus-visible { outline:3px solid var(--purple); outline-offset:2px; }
   button:disabled { opacity:.45; cursor:default; }
   .mono { font-family:monospace; font-size:13px; word-break:break-all; color:var(--body); }
   .verdict { font-size:30px; font-weight:700; letter-spacing:.04em; margin:6px 0; }
   .yes { color:var(--green); } .no { color:var(--red); } .wait { color:var(--amber); }
+  .pair { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:16px; }
+  .side { background:var(--card); border-radius:10px; padding:14px; }
+  .side .verdict { font-size:24px; }
+  .side h3 { margin:0; font-size:14px; color:var(--muted); font-weight:600; }
+  mark { background:none; color:#fca5a5; font-weight:700; }
+  .change { margin:14px 0 0; color:var(--text); }
+  .change code { background:var(--card); padding:1px 6px; border-radius:4px; }
   .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
   .stat { background:var(--card); border-radius:8px; padding:10px; text-align:center; }
   .stat b { display:block; color:var(--text); font-size:22px; }
-  .stat span { color:var(--muted); font-size:12px; }
+  .stat span { display:block; color:var(--text); font-size:13px; }
+  .stat small { display:block; color:var(--muted); font-size:11px; line-height:1.3; margin-top:2px; }
   a { color:var(--sky); }
   footer { color:var(--muted); font-size:13px; margin-top:24px; }
+  @media (max-width:560px) {
+    h1 { font-size:24px; }
+    .pair { grid-template-columns:1fr; }
+    .stats { grid-template-columns:repeat(2,1fr); }
+    button.primary { width:100%; }
+  }
 </style>
 </head>
 <body>
 <main>
-  <h1>Aegis Attest verify</h1>
-  <p class="sub">Was this exact file attested for this agent and task on Gno.land? Your file never leaves this page. Only its SHA-256 hash is sent to the public onyx-1 RPC as a free read.</p>
+  <h1>Prove an AI agent's output was not edited after it was recorded.</h1>
+  <p class="sub">Change one byte and the Gno.land chain stops vouching for it. No wallet, no install: your file never leaves this page, only its SHA-256 fingerprint is checked against the public onyx-1 ledger.</p>
 
   <div class="card">
-    <div class="drop" id="drop">Drop a file here, or click to pick one</div>
-    <input type="file" id="file" hidden>
-    <label for="subject">Agent address</label>
-    <input type="text" id="subject" spellcheck="false">
-    <label for="task">Task</label>
-    <input type="text" id="task" spellcheck="false">
-    <div class="row">
-      <button class="primary" id="sample">Try the sample file</button>
-      <button id="flip" disabled>Change one byte and check again</button>
+    <button class="primary" id="demo">See it catch a one-byte change</button>
+    <p class="sub" style="margin:10px 0 0">Checks a real report recorded on chain, then the same report with one letter changed.</p>
+    <div id="compare" hidden>
+      <div class="pair">
+        <div class="side"><h3>Original report</h3><div id="a-verdict" class="verdict" aria-live="polite"></div><div id="a-hash" class="mono"></div></div>
+        <div class="side"><h3>Same report, one letter changed</h3><div id="b-verdict" class="verdict" aria-live="polite"></div><div id="b-hash" class="mono"></div></div>
+      </div>
+      <p id="change" class="change"></p>
+      <p id="demo-why" class="sub" style="margin:6px 0 0" aria-live="polite"></p>
     </div>
   </div>
 
   <div class="card">
-    <div id="fname" class="mono">No file yet.</div>
-    <div id="hash" class="mono"></div>
-    <div id="verdict" class="verdict"></div>
-    <div id="why" class="sub" style="margin:0"></div>
-    <div id="share" class="row" hidden>
-      <input type="text" id="share-url" class="mono" readonly>
-      <button id="copy">Copy share link</button>
+    <h2>Check your own file</h2>
+    <div class="drop" id="drop" role="button" tabindex="0" aria-describedby="drop-help">Drop a file here, or click to pick one</div>
+    <span id="drop-help" hidden>Opens a file picker. The file is hashed on this page and never uploaded.</span>
+    <input type="file" id="file" hidden>
+    <label for="subject">Agent address (the g1 address the record is about)</label>
+    <input type="text" id="subject" spellcheck="false">
+    <label for="task">Task name it was recorded under</label>
+    <input type="text" id="task" spellcheck="false">
+    <div class="row">
+      <button id="sample">Load the sample report</button>
+      <button id="flip" disabled>Change one letter and check again</button>
+    </div>
+    <div style="margin-top:16px">
+      <div id="fname" class="mono">No file yet.</div>
+      <div id="hash" class="mono"></div>
+      <div id="verdict" class="verdict" aria-live="polite"></div>
+      <div id="why" class="sub" style="margin:0" aria-live="polite"></div>
+      <div id="share" class="row" hidden>
+        <label for="share-url" style="width:100%;margin:0">Link to send with the file, so someone else can check it</label>
+        <input type="text" id="share-url" class="mono" readonly>
+        <button id="copy">Copy share link</button>
+      </div>
     </div>
   </div>
 
   <div class="card">
     <div class="stats">
-      <div class="stat"><b id="s-total">...</b><span>attestations</span></div>
-      <div class="stat"><b id="s-active">...</b><span>active</span></div>
-      <div class="stat"><b id="s-revoked">...</b><span>revoked</span></div>
-      <div class="stat"><b id="s-score">...</b><span>agent score (bps)</span></div>
+      <div class="stat"><b id="s-total">...</b><span>records</span><small>evidence fingerprints ever recorded</small></div>
+      <div class="stat"><b id="s-active">...</b><span>active</span><small>still vouched for</small></div>
+      <div class="stat"><b id="s-revoked">...</b><span>revoked</span><small>withdrawn by their author</small></div>
+      <div class="stat"><b id="s-score">...</b><span>agent score</span><small>weighted average of review scores</small></div>
     </div>
-    <p class="sub" style="margin:10px 0 0">Read live from the realm at block <span id="s-height">...</span>.
+    <p class="sub" style="margin:10px 0 0">Live from the ledger: <span id="s-age" aria-live="off">reading...</span>.
       Ledger page: <a href="https://onyx.testnets.gno.land/r/g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql/aegis_attest">aegis_attest on onyx-1</a></p>
   </div>
 
@@ -110,7 +142,74 @@
 
   async function load(file) { bytes = new Uint8Array(await file.arrayBuffer()); name = file.name; check(); }
 
+  async function sampleBytes() {
+    const r = await fetch(V.SAMPLE.file);
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    return new Uint8Array(await r.arrayBuffer());
+  }
+
+  // A hash with the positions that differ from the other one wrapped in <mark>.
+  function markedHash(el, h, marks) {
+    el.replaceChildren(document.createTextNode("sha256 "));
+    const set = new Set(marks);
+    for (let i = 0; i < h.length; i++) {
+      if (set.has(i)) { const m = document.createElement("mark"); m.textContent = h[i]; el.append(m); }
+      else el.append(h[i]);
+    }
+  }
+
+  function side(prefix, cls, text) { $(prefix + "-verdict").className = "verdict " + cls; $(prefix + "-verdict").textContent = text; }
+  const shown = (b) => (b >= 33 && b <= 126 ? '"' + String.fromCharCode(b) + '"' : "byte 0x" + b.toString(16).padStart(2, "0"));
+
+  // The one-click proof: the recorded report, then the same report with one letter changed, side by side.
+  async function demo() {
+    $("demo").disabled = true; $("compare").hidden = false; $("change").textContent = ""; $("demo-why").textContent = "";
+    $("a-hash").textContent = ""; $("b-hash").textContent = "";
+    side("a", "wait", "CHECKING"); side("b", "wait", "WAITING");
+    try {
+      const orig = await sampleBytes();
+      const changed = V.changeOneByte(orig);
+      const [h1, h2] = await Promise.all([V.sha256Hex(orig), V.sha256Hex(changed.bytes)]);
+      const marks = V.diffPositions(h1, h2);
+      markedHash($("a-hash"), h1, marks); markedHash($("b-hash"), h2, marks);
+      $("change").textContent = "Byte " + (changed.index + 1) + " of " + orig.length + ": " + shown(changed.before) + " became " + shown(changed.after) +
+        ". That one letter changed " + marks.length + " of the 64 characters of the fingerprint.";
+      const ok1 = await V.verify(V.SAMPLE.subject, V.SAMPLE.task, h1);
+      side("a", ok1 ? "yes" : "no", ok1 ? "VERIFIED" : "NOT FOUND");
+      side("b", "wait", "CHECKING");
+      const ok2 = await V.verify(V.SAMPLE.subject, V.SAMPLE.task, h2);
+      side("b", ok2 ? "yes" : "no", ok2 ? "VERIFIED" : "NOT FOUND");
+      $("demo-why").textContent = ok1 && !ok2
+        ? "The ledger vouches for the exact bytes that were recorded and for nothing else."
+        : "Unexpected answer from the ledger. Check the record on the ledger page below.";
+      readStats();
+    } catch (e) {
+      side("a", "no", "ERROR"); side("b", "no", ""); $("demo-why").textContent = e.message;
+    }
+    $("demo").disabled = false;
+  }
+
+  let readAt = null, readHeight = null;
+  function age() {
+    if (readAt === null) return;
+    const s = Math.round((Date.now() - readAt) / 1000);
+    $("s-age").textContent = "read " + s + " s ago at block " + readHeight;
+  }
+  setInterval(age, 1000);
+
+  async function readStats() {
+    try {
+      const s = Object.fromEntries((await V.summary()).split("|").map((kv) => kv.split("=")));
+      $("s-total").textContent = s.total_attestations; $("s-active").textContent = s.active;
+      $("s-revoked").textContent = s.revoked;
+      readAt = Date.now(); readHeight = s.height; age();
+      $("s-score").textContent = V.percent(await V.score(shared ? shared.subject : V.SAMPLE.subject));
+    } catch (e) { $("s-age").textContent = "not available (" + e.message + ")"; }
+  }
+
+  $("demo").onclick = demo;
   $("drop").onclick = () => $("file").click();
+  $("drop").onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("file").click(); } };
   $("file").onchange = (e) => e.target.files[0] && load(e.target.files[0]);
   $("drop").ondragover = (e) => { e.preventDefault(); $("drop").classList.add("over"); };
   $("drop").ondragleave = () => $("drop").classList.remove("over");
@@ -125,21 +224,18 @@
   $("sample").onclick = async () => {
     expected = null;
     $("subject").value = V.SAMPLE.subject; $("task").value = V.SAMPLE.task;
-    try {
-      const r = await fetch(V.SAMPLE.file);
-      if (!r.ok) throw new Error("HTTP " + r.status);
-      bytes = new Uint8Array(await r.arrayBuffer()); name = V.SAMPLE.file; await check();
-    } catch (e) { show("no", "ERROR", "Could not load the sample next to this page (" + e.message + "). Drop docs/" + V.SAMPLE.file + " from the repo instead."); }
+    try { bytes = await sampleBytes(); name = V.SAMPLE.file; await check(); }
+    catch (e) { show("no", "ERROR", "Could not load the sample next to this page (" + e.message + "). Drop docs/" + V.SAMPLE.file + " from the repo instead."); }
   };
 
   $("flip").onclick = () => {
     if (!bytes) return;
-    bytes = bytes.slice(); bytes[bytes.length - 1] ^= 1;
-    name = name.replace(/ \(one byte changed\)$/, "") + " (one byte changed)";
+    bytes = V.changeOneByte(bytes).bytes;
+    name = name.replace(/ \(one letter changed\)$/, "") + " (one letter changed)";
     check();
   };
 
-  // verify.html?sample=1 runs the sample at load, and &flip=1 then changes one byte. Links and the demo video use this.
+  // verify.html?demo=1 runs the side by side proof at load. ?sample=1 runs the sample, and &flip=1 then changes one letter.
   // verify.html?agent=...&task=...&hash=... checks the shared hash at once, then a dropped file must match it.
   const shared = V.readShare(location.search);
   if (shared) {
@@ -156,18 +252,11 @@
     }).catch((e) => { if (!bytes) show("no", "ERROR", e.message); });
   }
   const q = new URLSearchParams(location.search);
-  if (!shared && q.get("sample") === "1") {
+  if (!shared && q.get("demo") === "1") demo();
+  else if (!shared && q.get("sample") === "1") {
     $("sample").onclick().then(() => { if (q.get("flip") === "1") $("flip").onclick(); });
   }
-
-  (async () => {
-    try {
-      const s = Object.fromEntries((await V.summary()).split("|").map((kv) => kv.split("=")));
-      $("s-total").textContent = s.total_attestations; $("s-active").textContent = s.active;
-      $("s-revoked").textContent = s.revoked; $("s-height").textContent = s.height;
-      const sc = await V.score(shared ? shared.subject : V.SAMPLE.subject); $("s-score").textContent = sc === null ? "?" : sc;
-    } catch (e) { $("s-height").textContent = "unknown (" + e.message + ")"; }
-  })();
+  readStats();
 </script>
 </body>
 </html>
