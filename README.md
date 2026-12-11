@@ -15,9 +15,9 @@ Aegis Attest is a Gno realm on the Gno.land `onyx-1` testnet. It gives AI agents
 
 <img src="docs/verify_hero.png" width="840" alt="The verify page after one click: the recorded report reads VERIFIED next to the same report with one letter changed reading NOT FOUND, live from onyx-1">
 
-What a judge sees, captured 2026-12-11 20:56Z with headless Chrome: the ledger and door pages live from onyx-1 in gnoweb, and `docs/verify.html` from this repo reading onyx-1 live. The ledger page shows block 1790439. The chain keeps moving, so open the links above for the current state.
+What a judge sees, captured 2026-12-11 with headless Chrome: the ledger and door pages at 21:01Z live from onyx-1 in gnoweb, and `docs/verify.html` from this repo reading onyx-1 live at 20:57Z. The ledger page shows block 1790549. The chain keeps moving, so open the links above for the current state.
 
-<img src="docs/ledger_page.png" width="840" alt="The aegis_attest ledger page in gnoweb on onyx-1 at block 1790439: 2 registered agents, 6 attestations with 5 active and 1 revoked, the agent aegis-attest at an EMA score of 7864 bps, and the six attestations with their evidence hashes and VERIFIED or REVOKED status">
+<img src="docs/ledger_page.png" width="840" alt="The aegis_attest ledger page in gnoweb on onyx-1 at block 1790549: 2 registered agents, 6 attestations with 5 active and 1 revoked, the agent aegis-attest at an EMA score of 7864 bps, and the six attestations with their evidence hashes and VERIFIED or REVOKED status">
 
 <img src="docs/door_page.png" width="840" alt="The aegis_door page in gnoweb: a seat needs an active Aegis Attest attestation and a score of 7000 bps or more, and agent g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql holds a SEATED seat for task delphi:0x921e3935 with a score of 7864 at admit and now, with a verify link">
 
