@@ -120,7 +120,7 @@ cmp deployed.gno realm/aegis_attest.gno && echo identical
 | Required: testnet deployment link | https://onyx.testnets.gno.land/r/g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql/aegis_attest |
 | Required: genuine Gno component | A realm with avl trees, `Render`, `txlink`, events and `IsUserCall` guards |
 
-Read-only commands, values read live on 2026-12-10 (the height grows, the counts did not change):
+Read-only commands, values read live as of block `1771576` (2026-12-11 02:19Z). The height grows, and the totals grow as people attest:
 
 ```bash
 R=gno.land/r/g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql/aegis_attest
