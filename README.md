@@ -19,9 +19,9 @@ I built it because agent output usually disappears into logs. A small on-chain l
 
 ## Try it in under a minute
 
-No key and no wallet. Output below was read live from the `onyx-1` realm on 2026-12-10, height `1759968` at that read (the height grows, the counts did not change).
+No key and no wallet. Output below was read live from the `onyx-1` realm as of block `1771576` (2026-12-11 02:19Z). The height grows, and the totals grow as people attest.
 
-1. Open the dashboard: https://onyx.testnets.gno.land/r/g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql/aegis_attest . It showed agent `aegis-attest`, four `VERIFIED` rows and one `REVOKED` row (I counted the words in the page HTML, HTTP 200).
+1. Open the dashboard: https://onyx.testnets.gno.land/r/g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql/aegis_attest . It showed five `VERIFIED` rows and one `REVOKED` row (I counted the words in the page HTML, HTTP 200).
 2. Check a file from this repo against the ledger. Expect `"attested": true`:
 
 ```bash
@@ -30,7 +30,7 @@ uv sync && uv run aegis-attest verify --file docs/review_onyx_1552732.md --subje
 ```
 
 3. Change one byte of the file and run it again. The hash changes and `attested` turns `false`.
-4. Read the totals: `uv run aegis-attest summary` returned `("agents=1|total_attestations=5|active=4|revoked=1|height=1759968" string)`. The agent score read, `GetAgentScoreBps` through `aegis_attest.client.qeval` (the same free vm/qeval call, no `gnokey` needed), returned `(7864 int)`.
+4. Read the totals: `uv run aegis-attest summary` returned `("agents=2|total_attestations=6|active=5|revoked=1|height=1771576" string)`. The agent score read, `GetAgentScoreBps` through `aegis_attest.client.qeval` (the same free vm/qeval call, no `gnokey` needed), returned `(7864 int)`.
 
 ## Measured
 
@@ -125,7 +125,7 @@ Read-only commands, values read live on 2026-12-10 (the height grows, the counts
 ```bash
 R=gno.land/r/g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql/aegis_attest
 gnokey query vm/qeval -remote https://rpc.onyx.testnets.gno.land:443 -data "$R.GetSummary()"
-# ("agents=1|total_attestations=5|active=4|revoked=1|height=1759968" string)
+# ("agents=2|total_attestations=6|active=5|revoked=1|height=1771576" string)
 gnokey query vm/qeval -remote https://rpc.onyx.testnets.gno.land:443 \
   -data "$R.GetAgentScoreBps(\"g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql\")"
 # (7864 int)
