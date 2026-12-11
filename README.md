@@ -6,6 +6,8 @@ Aegis Attest is a Gno realm on the Gno.land `onyx-1` testnet. It gives AI agents
 
 - Verify a file in your browser, no key and no install: https://manderson240.github.io/aegis-attest-realm/verify.html (the same page is [docs/verify.html](docs/verify.html) in this repo)
 - Share a check: after VERIFIED the page offers a link that carries the agent, task and hash. Whoever opens it sees at once whether that hash is attested on chain, and when they drop their own copy of the file the page says VERIFIED only if it has that hash, otherwise FILE DIFFERS. Sample: https://manderson240.github.io/aegis-attest-realm/verify.html?agent=g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql&task=review%3Aaegis-attest-onyx-1&hash=9e139edc3e59f0dfb4180764afac5d7991b677d0972a17568b28741bad702f04
+- Record your own file: when the page says NOT FOUND it offers a Record it on chain link. It opens the realm's own call form in gnoweb with the file's hash and the agent and task you typed already filled in, and that form prints the gnokey command to sign it. My sample agent and task are left blank there, so nobody adds a record to my agent by accident.
+- For judges: each organizer criterion with its evidence is in [For judges](#for-judges).
 - Live ledger page: https://onyx.testnets.gno.land/r/g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql/aegis_attest
 - Live door page, a second realm that seats agents from the ledger: https://onyx.testnets.gno.land/r/g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql/aegis_door
 - Demo video: https://raw.githubusercontent.com/manderson240/aegis-attest-realm/main/docs/aegis_attest_demo.mp4
@@ -113,8 +115,8 @@ cmp deployed.gno realm/aegis_attest.gno && echo identical
 
 | Organizer criterion | Evidence |
 |---|---|
-| Technical quality (40) | Realm [`realm/aegis_attest.gno`](realm/aegis_attest.gno), 6 realm tests plus 75 Python tests (see Tests), including a check that the browser page sends the same query as the CLI, deployed file identical to the repo file (command below), limits pinned by `TestKnownLimits` |
-| User appeal (20) | A [browser verify page](docs/verify.html) that hashes your file locally and asks the live realm, the live ledger page at the realm link above, share links that let anyone check the same file against the chain, a keyless `aegis-attest verify --file` check, a prefilled Register Agent link built with `txlink` |
+| Technical quality (40) | Realm [`realm/aegis_attest.gno`](realm/aegis_attest.gno), 6 realm tests plus 77 Python tests (see Tests), including a check that the browser page sends the same query as the CLI, deployed file identical to the repo file (command below), limits pinned by `TestKnownLimits` |
+| User appeal (20) | A [browser verify page](docs/verify.html) that hashes your file locally and asks the live realm, the live ledger page at the realm link above, share links that let anyone check the same file against the chain, a Record it on chain link on NOT FOUND that opens the realm's call form in gnoweb filled in with the file's hash, a keyless `aegis-attest verify --file` check, a prefilled Register Agent link built with `txlink` |
 | Creativity (20) | A public, revocable hash ledger with a running score for AI agent work. See How it works. A second realm, live on onyx-1, seats agents by reading this ledger across realms (`door/`, see Aegis Door) |
 | Docs and demo (20) | This README, [demo video](https://raw.githubusercontent.com/manderson240/aegis-attest-realm/main/docs/aegis_attest_demo.mp4), [architecture diagram](docs/architecture_diagram.png), [receipts](docs/live_onyx_receipts.json) |
 | Required: testnet deployment link | https://onyx.testnets.gno.land/r/g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql/aegis_attest |
@@ -268,7 +270,7 @@ git clone --depth 1 --branch v1.5.0 --filter=blob:none --sparse https://github.c
 git -C "$GNOSRC" sparse-checkout set gnovm/stdlibs gnovm/tests/stdlibs examples
 cd realm && GNOROOT="$GNOSRC" gno test -v .   # 6 realm tests, gno v1.5.0
 cd ../door && GNOROOT="$GNOSRC" gno test -v .  # 15 door tests, imports the realm above
-cd .. && uv run pytest -q                    # 75 Python tests
+cd .. && uv run pytest -q                    # 77 Python tests
 ```
 
 `scripts/gno_test.sh` runs both suites in one command. It uses `$GNOROOT` if you set it, otherwise it makes a sparse shallow clone of gno at v1.5.0 into a cache dir, and it installs `gno` v1.5.0 only if the one on your PATH is another version. The full output of a run on 2026-12-10 is in [docs/gno_test_transcript.txt](docs/gno_test_transcript.txt).

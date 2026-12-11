@@ -75,6 +75,21 @@
     return base + "?" + new URLSearchParams({ agent: subject, task: task, hash: digest }).toString();
   }
 
+  // The realm's own call form in gnoweb, filled in with this file's hash, so recording it needs no typing.
+  // The form prints the gnokey command that signs it. The score starts at 8000 and can be edited there.
+  // The page opens on the sample agent and task, which are mine, so those two are left blank: a visitor
+  // fills in their own address and task instead of adding a record to my agent by accident.
+  function attestLink(subject, task, digest) {
+    const page = "https://onyx.testnets.gno.land/" + REALM.replace(/^gno\.land\//, "") + "$help&";
+    return page + new URLSearchParams({
+      func: "SubmitAttestation",
+      subject: subject === SAMPLE.subject ? "" : subject,
+      taskOrMarketID: task === SAMPLE.task ? "" : task,
+      evidenceSHA256: digest,
+      scoreBps: "8000", summary: "attested from the verify page",
+    }).toString();
+  }
+
   // Null unless all three are present, so ?sample=1 links keep their meaning.
   function readShare(search) {
     const q = new URLSearchParams(search);
@@ -108,5 +123,5 @@
     return bps === null || bps === undefined ? "?" : (bps / 100).toFixed(1) + "%";
   }
 
-  root.AegisVerify = { RPC, REALM, SAMPLE, sha256Hex, cleanTask, verify, summary, score, shareLink, readShare, changeOneByte, diffPositions, percent };
+  root.AegisVerify = { RPC, REALM, SAMPLE, sha256Hex, cleanTask, verify, summary, score, shareLink, attestLink, readShare, changeOneByte, diffPositions, percent };
 })(globalThis);

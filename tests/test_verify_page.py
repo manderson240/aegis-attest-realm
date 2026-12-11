@@ -47,6 +47,7 @@ const V = globalThis.AegisVerify;
 (async () => {
   const out = { cases: [], clean: input.tasks.map(V.cleanTask) };
   out.links = (input.links || []).map((a) => V.shareLink(...a));
+  out.attests = (input.attests || []).map((a) => V.attestLink(...a));
   out.reads = (input.searches || []).map((q) => V.readShare(q));
   out.sha = await V.sha256Hex(fs.readFileSync(input.sample));
   if (input.helpers) {
@@ -78,6 +79,7 @@ def _page(
     hang_body: bool = False,
     timeout_ms: int | None = None,
     helpers: dict | None = None,
+    attests: list | None = None,
 ) -> dict:
     payload = {
         "page": str(ROOT / "docs" / "verify.js"),
@@ -91,6 +93,7 @@ def _page(
         "hangBody": hang_body,
         "timeoutMs": timeout_ms,
         "helpers": helpers,
+        "attests": attests or [],
     }
     run = subprocess.run(
         ["node", "-e", HARNESS],
@@ -238,3 +241,41 @@ def test_hash_diff_marks_every_differing_position_and_nothing_else() -> None:
 
 def test_score_reads_as_a_percent() -> None:
     assert _helpers(percents=[7864, 10000, 0, None])["percents"] == ["78.6%", "100.0%", "0.0%", "?"]
+
+
+# On NOT FOUND the page links to the realm's own gnoweb call form, filled in with the file's hash.
+# gnoweb fills each input from the query parameter named after the realm parameter, so the names
+# and the values must survive the round trip exactly, including a task with ":", "|" and a space.
+def test_attest_link_fills_the_realms_own_call_form() -> None:
+    from urllib.parse import parse_qs
+
+    digest = hashlib.sha256(SAMPLE.read_bytes()).hexdigest()
+    task = "review:aegis attest|x"
+    agent = "g1khzn40yxc3929jr00m4mm5tggzzaru3w2zduw2"
+    (link,) = _page(FALSE_REPLY, [], attests=[[agent, task, digest]])["attests"]
+    page, _, query = link.partition("$help&")
+    assert page == "https://onyx.testnets.gno.land/r/" + SUBJECT + "/aegis_attest"
+    fields = {k: v[0] for k, v in parse_qs(query, keep_blank_values=True).items()}
+    assert fields == {
+        "func": "SubmitAttestation",
+        "subject": agent,
+        "taskOrMarketID": task,
+        "evidenceSHA256": digest,
+        "scoreBps": "8000",
+        "summary": "attested from the verify page",
+    }
+    realm = (ROOT / "realm" / "aegis_attest.gno").read_text()
+    for name in ("subject address", "taskOrMarketID string", "evidenceSHA256 string", "scoreBps int", "summary string"):
+        assert name in realm
+
+
+# The page opens on my sample agent and task. A visitor who follows the link from there must not
+# attest my agent by accident, so those two fields come back blank while the hash stays filled in.
+def test_attest_link_leaves_my_sample_agent_and_task_blank() -> None:
+    from urllib.parse import parse_qs
+
+    digest = "ab" * 32
+    (link,) = _page(FALSE_REPLY, [], attests=[[SUBJECT, "review:aegis-attest-onyx-1", digest]])["attests"]
+    fields = {k: v[0] for k, v in parse_qs(link.partition("$help&")[2], keep_blank_values=True).items()}
+    assert fields["subject"] == "" and fields["taskOrMarketID"] == ""
+    assert fields["evidenceSHA256"] == digest

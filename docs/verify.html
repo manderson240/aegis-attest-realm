@@ -93,6 +93,11 @@
         <input type="text" id="share-url" class="mono" readonly>
         <button id="copy">Copy share link</button>
       </div>
+      <div id="attest" class="sub" style="margin:8px 0 0" hidden>
+        Is this your file and not on the ledger yet? <a id="attest-link" href="#" target="_blank" rel="noopener">Record it on chain</a>.
+        The link opens the realm's own call form in gnoweb, filled in with this hash. Put your own g1 address and task name in the form if they are blank, and it shows the gnokey command to sign it.
+        One record cost me 2.1 test GNOT.
+      </div>
     </div>
   </div>
 
@@ -117,7 +122,7 @@
   $("subject").value = V.SAMPLE.subject;
   $("task").value = V.SAMPLE.task;
 
-  function show(cls, text, why) { $("verdict").className = "verdict " + cls; $("verdict").textContent = text; $("why").textContent = why || ""; $("share").hidden = true; }
+  function show(cls, text, why) { $("verdict").className = "verdict " + cls; $("verdict").textContent = text; $("why").textContent = why || ""; $("share").hidden = true; $("attest").hidden = true; }
 
   function offerShare(h) {
     $("share-url").value = V.shareLink(location.origin + location.pathname, $("subject").value.trim(), $("task").value, h);
@@ -138,7 +143,11 @@
       }
       const ok = await V.verify($("subject").value, $("task").value, h);
       if (ok) { show("yes", "VERIFIED", "An active attestation holds this hash for this agent and task."); offerShare(h); }
-      else show("no", "NOT FOUND", "No active attestation holds this hash for this agent and task. A changed byte, another task or a revoked record all give this answer.");
+      else {
+        show("no", "NOT FOUND", "No active attestation holds this hash for this agent and task. A changed byte, another task or a revoked record all give this answer.");
+        $("attest-link").href = V.attestLink($("subject").value.trim(), $("task").value, h);
+        $("attest").hidden = false;
+      }
     } catch (e) { show("no", "ERROR", e.message); }
     $("flip").disabled = false;
   }
