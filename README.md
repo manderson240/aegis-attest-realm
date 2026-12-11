@@ -73,7 +73,7 @@ Trade-off: the door re-reads the ledger for every seat on every view, two cross-
 | Ledger source | `realm/aegis_attest.gno`, 11639 bytes, SHA-256 `ef5e3393655f8dea349ef29f91abff0135d470d8a298b3751773ab1a62e2e520`, last changed in commit `5e7eedc` | `vm/qfile` and `cmp`, command above |
 | Door realm | `gno.land/r/g185lernv9lg3c9akmyma2zusur5nrrmfqcfawql/aegis_door` | gnoweb link above |
 | Door deploy and first seat | tx `56a9216d3af431a3ae073771283ded30e98ef991b47aaf877b63a15a58255250` at 1763303, `Admit` tx `c8a740bfad6161e00065c9c1090756ca1a484b6ce8c17d781f9990f4db6e49ce` at 1763322 | [docs/door_receipt.json](docs/door_receipt.json) |
-| Door source | `door/door.gno`, 6771 bytes, SHA-256 `7deb743998cbae6bc3394cd1f85350a3748160e6468931cd83c92e4d58ee7daf`, last changed in commit `ea9024d` | `vm/qfile` and `cmp` |
+| Door source | `door/door.gno`, 6771 bytes, SHA-256 `7deb743998cbae6bc3394cd1f85350a3748160e6468931cd83c92e4d58ee7daf`, last changed in commit `1b42d37` | `vm/qfile` and `cmp` |
 | Toolchain | gno v1.5.0, gno source commit `e75fef82c02876a4df92ad6e325c5479b9532168` | [docs/gno_test_transcript.txt](docs/gno_test_transcript.txt) |
 | Tests | 6 realm, 15 door, Python count in Tests below | `bash scripts/gno_test.sh` and `uv run pytest -q` |
 
@@ -83,14 +83,14 @@ One change per step, with what it changed.
 
 | Commit | Change | Before | After |
 | --- | --- | --- | --- |
-| `5816b25` | Run the browser page logic in Node against the CLI | page untested | page and CLI send the same query and agree |
-| `ea9024d` | Safe `Verify` read in the door | a malformed hash panics in v1 | the door returns false, pinned by a test |
-| `38cae83` | Share links on the verify page | the checker retypes agent and task | one link, and a wrong copy of the file says FILE DIFFERS |
-| `e68c7cd` | Keep an early drop's verdict | a wrong file dropped before the chain replied could show ON CHAIN | it stays FILE DIFFERS |
-| `91ee444` | Deploy the door and take the first seat | door written only | live, seated at height 1763322 |
-| `0de611c` | Docs must quote the door receipt | docs could drift from the receipt | a changed hash or height fails a test |
-| after `456b619` | A read limit on the page | a stalled RPC left the page on CHECKING | a stalled connection or reply body shows an error after 20 s, pinned by two tests |
-| after `16accbe` | One click proof on the verify page | a reader pressed two buttons and compared two raw hex lines | one button shows VERIFIED next to NOT FOUND, with the changed byte and the differing fingerprint characters marked |
+| `80c96f8` | Run the browser page logic in Node against the CLI | page untested | page and CLI send the same query and agree |
+| `1b42d37` | Safe `Verify` read in the door | a malformed hash panics in v1 | the door returns false, pinned by a test |
+| `57d40f1` | Share links on the verify page | the checker retypes agent and task | one link, and a wrong copy of the file says FILE DIFFERS |
+| `02e7a9d` | Keep an early drop's verdict | a wrong file dropped before the chain replied could show ON CHAIN | it stays FILE DIFFERS |
+| `ca2d832` | Deploy the door and take the first seat | door written only | live, seated at height 1763322 |
+| `7d34803` | Docs must quote the door receipt | docs could drift from the receipt | a changed hash or height fails a test |
+| after `230ddb8` | A read limit on the page | a stalled RPC left the page on CHECKING | a stalled connection or reply body shows an error after 20 s, pinned by two tests |
+| after `1291077` | One click proof on the verify page | a reader pressed two buttons and compared two raw hex lines | one button shows VERIFIED next to NOT FOUND, with the changed byte and the differing fingerprint characters marked |
 | dropped | A gnokey wrapper script for the door deploy | | dropped, because gnomcp already held the namespace key that signed v1 |
 
 ## Live deployment
