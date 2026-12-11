@@ -129,12 +129,17 @@
     $("share").hidden = false;
   }
 
+  // Each check gets a number. A reply that arrives after a newer check started is dropped, so a slow
+  // answer for an earlier file can never set the verdict or the record link for the file now shown.
+  let checks = 0;
   async function check() {
     if (!bytes) return;
+    const mine = ++checks;
     $("fname").textContent = name + " (" + bytes.length + " bytes)";
     show("wait", "CHECKING", "");
     try {
       const h = await V.sha256Hex(bytes);
+      if (mine !== checks) return;
       $("hash").textContent = "sha256 " + h;
       if (expected && h !== expected) {
         show("no", "FILE DIFFERS", "This file does not have the hash in the link you opened (" + expected + "). It is not the attested file.");
@@ -142,13 +147,14 @@
         return;
       }
       const ok = await V.verify($("subject").value, $("task").value, h);
+      if (mine !== checks) return;
       if (ok) { show("yes", "VERIFIED", "An active attestation holds this hash for this agent and task."); offerShare(h); }
       else {
         show("no", "NOT FOUND", "No active attestation holds this hash for this agent and task. A changed byte, another task or a revoked record all give this answer.");
         $("attest-link").href = V.attestLink($("subject").value.trim(), $("task").value, h);
         $("attest").hidden = false;
       }
-    } catch (e) { show("no", "ERROR", e.message); }
+    } catch (e) { if (mine === checks) show("no", "ERROR", e.message); }
     $("flip").disabled = false;
   }
 
